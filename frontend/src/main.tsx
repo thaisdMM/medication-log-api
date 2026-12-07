@@ -1,7 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./i18n/index.ts";
 import App from "./App.tsx";
+import { ServerWakeUp } from "./server/ServerWakeUp.tsx";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -10,6 +12,8 @@ if (root === null) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <ServerWakeUp>
+      <App />
+    </ServerWakeUp>
   </StrictMode>,
 );
