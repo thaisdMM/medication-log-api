@@ -1,15 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readToken, saveToken } from "../auth/tokenStorage.ts";
+import { jsonResponse } from "../test-utils.ts";
 import { ApiError, apiRequest } from "./client.ts";
 
 const fetchMock = vi.fn<typeof fetch>();
-
-function jsonResponse(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
 
 function sentRequest() {
   const [url, init] = fetchMock.mock.calls[0];
