@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage.tsx";
 import { RequireToken } from "./auth/RequireToken.tsx";
+import { SignUpPage } from "./auth/SignUpPage.tsx";
 import { HomePage } from "./home/HomePage.tsx";
 import { PATHS } from "./paths.ts";
 
@@ -8,6 +9,7 @@ function App() {
   return (
     <Routes>
       <Route path={PATHS.login} element={<LoginPage />} />
+      <Route path={PATHS.signUp} element={<SignUpPage />} />
       <Route
         path={PATHS.home}
         element={

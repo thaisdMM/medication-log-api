@@ -45,3 +45,11 @@ test("sends an unknown address to the home page", () => {
     screen.getByRole("button", { name: texts.logOut }),
   ).toBeInTheDocument();
 });
+
+test("opens the sign-up page at its address", () => {
+  openAddress("/signup");
+
+  expect(
+    screen.getByRole("button", { name: texts.createAccount }),
+  ).toBeInTheDocument();
+});

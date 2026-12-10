@@ -1,6 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
+import {
+  createMemoryRouter,
+  type InitialEntry,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { resources } from "../i18n/resources.ts";
 import { jsonResponse, networkDown } from "../test-utils.ts";
@@ -10,20 +17,22 @@ import { readToken, saveToken } from "./tokenStorage.ts";
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
 const credentialsError = "Unable to log in with the provided credentials.";
+const fromSignUp = { pathname: "/login", state: { accountCreated: true } };
 
-function openLoginPage() {
+function openLoginPage(entry: InitialEntry = "/login") {
   render(
-    <MemoryRouter initialEntries={["/login"]}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<p>The sign-up page</p>} />
         <Route path="/" element={<p>The home page</p>} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-async function logIn() {
-  openLoginPage();
+async function logIn(entry: InitialEntry = "/login") {
+  openLoginPage(entry);
   const user = userEvent.setup();
   await user.type(screen.getByLabelText(texts.email), "ana@example.com");
   await user.type(screen.getByLabelText(texts.password), "secret-words");
@@ -180,10 +189,53 @@ test("blocks the button while the login is on its way", async () => {
   expect(screen.getByRole("button", { name: texts.logIn })).toBeDisabled();
 });
 
-test("sends a person who is signed in to the home page", () => {
+test("sends a person who is logged in to the home page", () => {
   saveToken("abc123");
 
   openLoginPage();
 
   expect(screen.getByText("The home page")).toBeInTheDocument();
+});
+
+test("opens the sign-up page from the login", async () => {
+  openLoginPage();
+
+  await userEvent.click(
+    screen.getByRole("link", { name: texts.createAccount }),
+  );
+
+  expect(screen.getByText("The sign-up page")).toBeInTheDocument();
+});
+
+test("shows that the account was created when the sign-up opens the login", () => {
+  openLoginPage(fromSignUp);
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.accountCreated);
+});
+
+test("shows no account notice when the login is opened directly", () => {
+  openLoginPage();
+
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("hides the account notice when the login is sent", async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse(400, { non_field_errors: [credentialsError] }),
+  );
+
+  await logIn(fromSignUp);
+
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("removes the account notice from the history so a reload does not show it", async () => {
+  const router = createMemoryRouter(
+    [{ path: "/login", element: <LoginPage /> }],
+    { initialEntries: [fromSignUp] },
+  );
+
+  render(<RouterProvider router={router} />);
+
+  await vi.waitFor(() => expect(router.state.location.state).toBeNull());
 });
