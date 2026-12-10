@@ -1,7 +1,6 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate } from "react-router";
-import { apiRequest } from "../api/client.ts";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import {
   type FormErrors,
@@ -10,33 +9,44 @@ import {
 } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
 import { PATHS } from "../paths.ts";
-import { readToken, saveToken } from "./tokenStorage.ts";
+import { logIn } from "./logIn.ts";
+import { readToken } from "./tokenStorage.ts";
 
-type LoginAnswer = { token: string };
+export type LoginNotice = { accountCreated: boolean } | null;
 
 const SHOWN_FIELDS = ["email", "password"];
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const notice = useLocation().state as LoginNotice;
+  const [isNoticeShown, setIsNoticeShown] = useState(
+    notice?.accountCreated === true,
+  );
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (notice !== null) {
+      navigate(PATHS.login, { replace: true });
+    }
+  }, [notice, navigate]);
 
   if (readToken() !== null) {
     return <Navigate to={PATHS.home} replace />;
   }
 
-  async function logIn(event: FormEvent<HTMLFormElement>) {
+  async function sendLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    setIsNoticeShown(false);
     setErrors(NO_ERRORS);
     setSending(true);
     try {
-      const answer = (await apiRequest("/api/auth/login/", {
-        method: "POST",
-        body: { email: form.get("email"), password: form.get("password") },
-      })) as LoginAnswer;
-      saveToken(answer.token);
+      await logIn({
+        email: String(form.get("email")),
+        password: String(form.get("password")),
+      });
       navigate(PATHS.home, { replace: true });
     } catch (error) {
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
@@ -48,10 +58,15 @@ export function LoginPage() {
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-slate-50 p-8">
       <h1 className="text-5xl font-bold text-blue-800">{t("appName")}</h1>
       <form
-        onSubmit={logIn}
+        onSubmit={sendLogin}
         noValidate
         className="flex w-full max-w-md flex-col gap-6"
       >
+        {isNoticeShown && (
+          <p role="status" className="text-xl text-slate-800">
+            {t("accountCreated")}
+          </p>
+        )}
         <ErrorMessages messages={errors.form} />
         <TextField
           name="email"
@@ -75,6 +90,12 @@ export function LoginPage() {
           {t("logIn")}
         </button>
       </form>
+      <p className="text-xl text-slate-800">
+        {t("noAccountYet")}{" "}
+        <Link to={PATHS.signUp} className="text-blue-800 underline">
+          {t("createAccount")}
+        </Link>
+      </p>
     </main>
   );
 }
