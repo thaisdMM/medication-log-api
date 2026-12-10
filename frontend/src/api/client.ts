@@ -15,6 +15,10 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
   }
+
+  get isTokenRefused() {
+    return this.status === 401;
+  }
 }
 
 function buildHeaders(token: string | null, hasBody: boolean) {
@@ -48,10 +52,11 @@ export async function apiRequest(
   const responseBody = isJson(response) ? await response.json() : undefined;
 
   if (!response.ok) {
-    if (response.status === 401 && token !== null) {
+    const error = new ApiError(response.status, responseBody);
+    if (error.isTokenRefused && token !== null) {
       clearToken();
     }
-    throw new ApiError(response.status, responseBody);
+    throw error;
   }
   return responseBody;
 }

@@ -3,7 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { resources } from "../i18n/resources.ts";
-import { jsonResponse } from "../test-utils.ts";
+import { jsonResponse, networkDown } from "../test-utils.ts";
 import { LoginPage } from "./LoginPage.tsx";
 import { readToken, saveToken } from "./tokenStorage.ts";
 
@@ -147,10 +147,7 @@ test("clears the earlier errors when the login is sent again", async () => {
 });
 
 test.each([
-  [
-    "the server cannot be reached",
-    () => Promise.reject(new TypeError("Failed to fetch")),
-  ],
+  ["the server cannot be reached", networkDown],
   [
     "the API refuses without saying why",
     () => Promise.resolve(jsonResponse(400, {})),
