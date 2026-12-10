@@ -2,12 +2,12 @@ import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { resources } from "../i18n/resources.ts";
+import { networkDown } from "../test-utils.ts";
 import { ServerWakeUp } from "./ServerWakeUp.tsx";
 import { CHECK_INTERVAL_MS, WAIT_LIMIT_MS } from "./waitForServer.ts";
 
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
-const serverDown = () => Promise.reject(new TypeError("Failed to fetch"));
 const serverUp = () => Promise.resolve(new Response('{"status": "ok"}'));
 const serverSilent = (_url: unknown, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
@@ -29,7 +29,7 @@ async function wait(milliseconds: number) {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", fetchMock);
-  fetchMock.mockImplementation(serverDown);
+  fetchMock.mockImplementation(networkDown);
 });
 
 afterEach(() => {
@@ -73,7 +73,7 @@ test("keeps waiting while the server answers with an error", async () => {
 });
 
 test("shows the page once the server answers", async () => {
-  fetchMock.mockImplementationOnce(serverDown).mockImplementation(serverUp);
+  fetchMock.mockImplementationOnce(networkDown).mockImplementation(serverUp);
   renderWakeUp();
 
   await wait(CHECK_INTERVAL_MS);

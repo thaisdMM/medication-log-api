@@ -9,6 +9,7 @@ import {
   NO_ERRORS,
 } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
+import { PATHS } from "../paths.ts";
 import { readToken, saveToken } from "./tokenStorage.ts";
 
 type LoginAnswer = { token: string };
@@ -22,7 +23,7 @@ export function LoginPage() {
   const [sending, setSending] = useState(false);
 
   if (readToken() !== null) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={PATHS.home} replace />;
   }
 
   async function logIn(event: FormEvent<HTMLFormElement>) {
@@ -36,7 +37,7 @@ export function LoginPage() {
         body: { email: form.get("email"), password: form.get("password") },
       })) as LoginAnswer;
       saveToken(answer.token);
-      navigate("/", { replace: true });
+      navigate(PATHS.home, { replace: true });
     } catch (error) {
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
       setSending(false);
