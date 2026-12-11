@@ -1,9 +1,11 @@
-# Slice 8, task 8.4 — in progress
+# Slice 8, task 8.4 — done
 
 # Signing in
 
-Four pull requests: the API client, the waiting screen, then logging in
-and out, then signing up. The first two are merged.
+Six pull requests, all merged with every CI check passing and built by
+Cloudflare: the API client, the waiting screen, the login page, the
+addresses with the home page and logging out, signing up, and a shared page
+frame and button.
 
 ## The API client
 
@@ -112,3 +114,63 @@ two, the API client and the waiting screen, to keep each one small.
 `apiRequest`, so the login and sign-up forms get the token header, the
 error bodies as sent and the refused token cleared without more code. The
 page already waits for the API before any form is shown.
+
+## Logging in, the home page and logging out
+
+- A login page: email and password; the token the API answers with is kept
+  for the visit and the home page opens. A field's error shows under the
+  field, any other error at the top of the form
+- The page has addresses: the login and the home page. Without a token, the
+  home page sends the person to the login; an unknown address opens the home
+  page
+- The home page shows "Logged in as" with the account's name and a
+  "Log out" button. Logging out ends the session on the API, forgets the
+  token and opens the login without waiting for the answer
+- A password field has a button to show or hide what is typed
+- Each new test was seen failing against a deliberate break, listed in its
+  pull request
+
+## Signing up
+
+- A sign-up page at `/signup`: name, email and password. Right after the
+  account is created, it logs in with the same email and password and opens
+  the home page
+- When the login right after it fails, the login opens with the notice
+  "Your account was created. Log in."; the notice disappears once the login
+  is sent and does not come back on a reload
+- The login and the sign-up page link to each other
+- Each new test was seen failing against a deliberate break, listed in its
+  pull request
+
+## A shared page frame and button
+
+- `Page`: the app name as the heading, the content width and the spacing of
+  every screen
+- `Button`: the large button. Primary, filled blue; secondary, white with a
+  blue border, a size smaller and as wide as its text, used to show the
+  password. Hover, pressed and keyboard focus states
+- No new tests: what each screen does did not change, and the existing
+  tests and deliberate breaks pass against the shared components
+
+## Checked on screen
+
+- Locally, against the local API: signing up logs in and opens the home
+  page; the account-created notice shows when the login is blocked in the
+  browser's developer tools. A defect found there, the notice staying for
+  another email, was fixed before the merge
+- On the branch's preview address, against the production API: the waiting
+  screen, the links between login and sign-up, a weak password refused, a
+  repeated email refused, signing up, a reload, logging out and in again,
+  and the notice. Two accounts were created for this and deleted at the
+  end; one was linked to the Telegram bot first, and after the deletion the
+  bot answered that the chat was not linked
+
+## Checked in production with `curl`
+
+- The interface's page and `/signup` answer `200`
+- The delivered code carries the sign-up texts and `POST /api/users/`, and
+  the delivered styles carry the shared button's hover and focus states
+
+**Deviations from the task text:** six pull requests instead of four, each
+kept small. The shared page frame and button were added at the end, so the
+next screens start from them.
