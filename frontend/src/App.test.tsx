@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App.tsx";
 import { saveToken } from "./auth/tokenStorage.ts";
 import { resources } from "./i18n/resources.ts";
-import { jsonResponse } from "./test-utils.ts";
+import { answerByAddress, apiAnswer } from "./test-utils.ts";
 
 const texts = resources.en.translation;
 
@@ -17,12 +17,12 @@ function openAddress(address: string) {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "fetch",
-    vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(jsonResponse(200, { id: 7, name: "Ana" })),
-  );
+  const fetchMock = vi.fn<typeof fetch>();
+  answerByAddress(fetchMock, {
+    "https://api.test/api/users/me/": apiAnswer(200, { id: 7, name: "Ana" }),
+    "https://api.test/api/medications/": apiAnswer(200, []),
+  });
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
@@ -44,6 +44,20 @@ test("sends an unknown address to the home page", () => {
   expect(
     screen.getByRole("button", { name: texts.logOut }),
   ).toBeInTheDocument();
+});
+
+test("opens the new medication page at its address", () => {
+  saveToken("abc123");
+
+  openAddress("/medications/new");
+
+  expect(screen.getByRole("button", { name: texts.save })).toBeInTheDocument();
+});
+
+test("sends a person without a token from the new medication page to the login", () => {
+  openAddress("/medications/new");
+
+  expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });
 
 test("opens the sign-up page at its address", () => {

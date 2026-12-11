@@ -3,7 +3,13 @@ import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { resources } from "../i18n/resources.ts";
-import { jsonResponse, networkDown } from "../test-utils.ts";
+import {
+  type Answer,
+  apiAnswer,
+  networkDown,
+  neverAnswers,
+  sentRequest,
+} from "../test-utils.ts";
 import { LoginPage } from "./LoginPage.tsx";
 import { SignUpPage } from "./SignUpPage.tsx";
 import { readToken, saveToken } from "./tokenStorage.ts";
@@ -33,25 +39,12 @@ async function signUp() {
   await user.click(screen.getByRole("button", { name: texts.createAccount }));
 }
 
-type Answer = () => Promise<Response>;
-
-function apiAnswer(status: number, body: unknown): Answer {
-  return () => Promise.resolve(jsonResponse(status, body));
-}
-
-const neverAnswers: Answer = () => new Promise<Response>(() => undefined);
-
 function answerWith(...answers: Answer[]) {
   fetchMock.mockReset();
   for (const answer of answers.slice(0, -1)) {
     fetchMock.mockImplementationOnce(answer);
   }
   fetchMock.mockImplementation(answers[answers.length - 1]);
-}
-
-function sentRequest(callIndex: number) {
-  const [url, init] = fetchMock.mock.calls[callIndex];
-  return { url, method: init?.method, body: JSON.parse(String(init?.body)) };
 }
 
 beforeEach(() => {
@@ -68,7 +61,7 @@ afterEach(() => {
 test("sends the name, email and password to create the account", async () => {
   await signUp();
 
-  expect(sentRequest(0)).toEqual({
+  expect(sentRequest(fetchMock, 0)).toEqual({
     url: "https://api.test/api/users/",
     method: "POST",
     body: {
@@ -82,7 +75,7 @@ test("sends the name, email and password to create the account", async () => {
 test("logs in with the same email and password after creating the account", async () => {
   await signUp();
 
-  expect(sentRequest(1)).toEqual({
+  expect(sentRequest(fetchMock, 1)).toEqual({
     url: "https://api.test/api/auth/login/",
     method: "POST",
     body: { email: "ana@example.com", password: "Quiet-River-58" },

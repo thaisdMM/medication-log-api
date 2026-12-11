@@ -1,0 +1,131 @@
+import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { ApiError } from "../api/client.ts";
+import { ErrorMessages } from "../forms/ErrorMessages.tsx";
+import {
+  type FormErrors,
+  formErrorsFrom,
+  NO_ERRORS,
+} from "../forms/formErrors.ts";
+import { SelectField } from "../forms/SelectField.tsx";
+import { TextField } from "../forms/TextField.tsx";
+import { Button } from "../layout/Button.tsx";
+import { ButtonLink } from "../layout/ButtonLink.tsx";
+import { PATHS } from "../paths.ts";
+import {
+  CONCENTRATION_UNITS,
+  FORMS,
+  type MedicationFields,
+  STATES,
+} from "./medications.ts";
+
+const SHOWN_FIELDS = [
+  "name",
+  "concentration_value",
+  "concentration_unit",
+  "form",
+  "state",
+];
+
+function fieldsFrom(form: FormData) {
+  const concentration = String(form.get("concentration_value")).trim();
+  return {
+    name: String(form.get("name")),
+    concentration_value: concentration === "" ? null : concentration,
+    concentration_unit: String(form.get("concentration_unit")),
+    form: String(form.get("form")),
+    state: String(form.get("state")),
+  } as MedicationFields;
+}
+
+function optionsOf<Value extends string>(
+  values: readonly Value[],
+  labelOf: (value: Value) => string,
+) {
+  return values.map((value) => ({ value, label: labelOf(value) }));
+}
+
+type MedicationFormProps = {
+  save: (medication: MedicationFields) => Promise<void>;
+};
+
+export function MedicationForm({ save }: MedicationFormProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
+  const [sending, setSending] = useState(false);
+  const noChoice = { value: "", label: t("noChoice") };
+
+  async function sendMedication(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const medication = fieldsFrom(new FormData(event.currentTarget));
+    setErrors(NO_ERRORS);
+    setSending(true);
+    try {
+      await save(medication);
+    } catch (error) {
+      if (error instanceof ApiError && error.isTokenRefused) {
+        navigate(PATHS.login, { replace: true });
+        return;
+      }
+      setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
+      setSending(false);
+      return;
+    }
+    navigate(PATHS.home);
+  }
+
+  return (
+    <form
+      onSubmit={sendMedication}
+      noValidate
+      className="flex w-full flex-col gap-6"
+    >
+      <ErrorMessages messages={errors.form} />
+      <TextField
+        name="name"
+        label={t("name")}
+        type="text"
+        autoComplete="off"
+        errors={errors.fields.name}
+      />
+      <TextField
+        name="concentration_value"
+        label={t("concentration")}
+        type="text"
+        autoComplete="off"
+        inputMode="decimal"
+        errors={errors.fields.concentration_value}
+      />
+      <SelectField
+        name="concentration_unit"
+        label={t("unit")}
+        options={[
+          noChoice,
+          ...optionsOf(CONCENTRATION_UNITS, (unit) => t(`units.${unit}`)),
+        ]}
+        errors={errors.fields.concentration_unit}
+      />
+      <SelectField
+        name="form"
+        label={t("form")}
+        options={[noChoice, ...optionsOf(FORMS, (form) => t(`forms.${form}`))]}
+        errors={errors.fields.form}
+      />
+      <SelectField
+        name="state"
+        label={t("state")}
+        options={optionsOf(STATES, (state) => t(`states.${state}`))}
+        defaultValue="in_use"
+        errors={errors.fields.state}
+      />
+      <Button type="submit" disabled={sending}>
+        {t("save")}
+      </Button>
+      <ButtonLink to={PATHS.home} variant="secondary">
+        {t("cancel")}
+      </ButtonLink>
+    </form>
+  );
+}
