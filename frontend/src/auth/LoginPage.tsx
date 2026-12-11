@@ -8,6 +8,8 @@ import {
   NO_ERRORS,
 } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
+import { Button } from "../layout/Button.tsx";
+import { Page } from "../layout/Page.tsx";
 import { PATHS } from "../paths.ts";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
@@ -55,12 +57,11 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-slate-50 p-8">
-      <h1 className="text-5xl font-bold text-blue-800">{t("appName")}</h1>
+    <Page>
       <form
         onSubmit={sendLogin}
         noValidate
-        className="flex w-full max-w-md flex-col gap-6"
+        className="flex w-full flex-col gap-6"
       >
         {isNoticeShown && (
           <p role="status" className="text-xl text-slate-800">
@@ -82,13 +83,9 @@ export function LoginPage() {
           autoComplete="current-password"
           errors={errors.fields.password}
         />
-        <button
-          type="submit"
-          disabled={sending}
-          className="rounded-lg bg-blue-800 px-6 py-3 text-2xl text-white disabled:bg-slate-500"
-        >
+        <Button type="submit" disabled={sending}>
           {t("logIn")}
-        </button>
+        </Button>
       </form>
       <p className="text-xl text-slate-800">
         {t("noAccountYet")}{" "}
@@ -96,6 +93,6 @@ export function LoginPage() {
           {t("createAccount")}
         </Link>
       </p>
-    </main>
+    </Page>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "../layout/Button.tsx";
 
 type TextFieldProps = {
   name: string;
@@ -37,14 +38,16 @@ export function TextField({
         className="rounded-lg border-2 border-slate-500 bg-white px-4 py-3 text-2xl"
       />
       {isPassword && (
-        <button
-          type="button"
-          onClick={() => setIsPasswordShown(!isPasswordShown)}
-          aria-controls={name}
-          className="self-start text-xl text-blue-800 underline"
-        >
-          {t(isPasswordShown ? "hidePassword" : "showPassword")}
-        </button>
+        <div className="self-start">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setIsPasswordShown(!isPasswordShown)}
+            aria-controls={name}
+          >
+            {t(isPasswordShown ? "hidePassword" : "showPassword")}
+          </Button>
+        </div>
       )}
       {hasErrors && (
         <ul id={errorsId} className="text-xl text-red-800">

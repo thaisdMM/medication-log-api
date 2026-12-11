@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "../layout/Button.tsx";
+import { Page } from "../layout/Page.tsx";
 import { waitForServer } from "./waitForServer.ts";
 
 type ServerStatus = "waiting" | "ready" | "unreachable";
@@ -27,7 +29,7 @@ export function ServerWakeUp({ children }: { children: ReactNode }) {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-slate-50 p-8 text-center">
+    <Page isTextCentred>
       {isWaiting ? (
         <p className="text-2xl text-slate-800" role="status">
           {t("serverStarting")}
@@ -37,15 +39,11 @@ export function ServerWakeUp({ children }: { children: ReactNode }) {
           <p className="text-2xl text-slate-800" role="alert">
             {t("serverUnreachable")}
           </p>
-          <button
-            type="button"
-            onClick={() => setStatus("waiting")}
-            className="rounded-lg bg-blue-800 px-6 py-3 text-2xl text-white"
-          >
+          <Button type="button" onClick={() => setStatus("waiting")}>
             {t("tryAgain")}
-          </button>
+          </Button>
         </>
       )}
-    </main>
+    </Page>
   );
 }
