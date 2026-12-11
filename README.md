@@ -14,19 +14,26 @@ It integrates with **Telegram**: an account links its chat once, and the bot
 answers `/list` with that account's medications in use
 ([how it works](#-telegram-bot)).
 
-A web interface in React with TypeScript is under construction; until it is
-live, the API is explored through HTTP requests and the interactive
-documentation. Health data is a sensitive category, so the public environment
-only ever holds fictional data.
+A web interface in React with TypeScript is live and growing: today it
+creates an account, logs in and out, and shows a waiting screen while the API
+wakes up. Medications and the Telegram link come next; until then, they are
+explored through HTTP requests and the interactive documentation. Health data
+is a sensitive category, so the public environment only ever holds fictional
+data.
 
 **Stack:** Python 3.14 · Django 6.1 · Django REST Framework · PostgreSQL ·
-Docker · GitHub Actions · Telegram Bot API · deployed on Render and Neon.
+Docker · GitHub Actions · Telegram Bot API · React · TypeScript · deployed on
+Render, Neon and Cloudflare Workers.
 
-**Live:** https://medication-log-api.onrender.com/healthz/ (free tier, so the
-first request after a while can take up to a minute to wake the service)
+**Web interface:** https://medication-log-web.thaisdmm.workers.dev
+(the API runs on a free tier and sleeps when idle, so the first visit after a
+while shows a waiting screen for up to a minute)
 
-**Interactive documentation:** https://medication-log-api.onrender.com/api/docs/
+**Interactive API documentation:** https://medication-log-api.onrender.com/api/docs/
 (how to use it: [below](#-using-the-interactive-documentation))
+
+**API health check:** https://medication-log-api.onrender.com/healthz/
+(answers `{"status": "ok"}` when the API is up and reaches its database)
 
 ## Status
 
@@ -35,8 +42,8 @@ through CI, before the next one starts.
 
 | | |
 |---|---|
-| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use |
-| **Next** | A web interface in React with TypeScript, hosted on Cloudflare Workers |
+| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, logout and a waiting screen while the API wakes up |
+| **Next** | Medications and the Telegram link on the web interface |
 
 The full plan and the reasons for its order are in the
 [roadmap](docs/task-slices/0001-roadmap.md).
@@ -53,7 +60,9 @@ The full plan and the reasons for its order are in the
 | Quality | pytest, pytest-django, pytest-cov, mypy in strict mode, Ruff, pre-commit, Conventional Commits |
 | CI/CD | GitHub Actions (lint, types, tests against PostgreSQL, migration check, image build), branch protection |
 | External integration | Telegram Bot API (webhook, deep link) |
-| Hosting | Render (application), Neon (PostgreSQL) |
+| Web interface | i18next, React, React Router, Tailwind CSS, TypeScript, Vite |
+| Web interface quality | Biome, Testing Library, Vitest |
+| Hosting | Render (application), Neon (PostgreSQL), Cloudflare Workers (web interface) |
 | Packaging | uv |
 
 ## Endpoints available today
@@ -295,6 +304,17 @@ uv run python src/manage.py migrate
 uv run python src/manage.py runserver
 ```
 
+The web interface, in a second terminal, with Node from `frontend/.nvmrc`. It
+calls the local API, which already allows its address through
+`CORS_ALLOWED_ORIGINS` in `.env.example`:
+
+```bash
+cd frontend
+cp .env.example .env          # VITE_API_URL=http://localhost:8000
+npm ci
+npm run dev                   # http://localhost:5173
+```
+
 ## Quality checks
 
 The same checks run in CI on every pull request, and a pull request cannot
@@ -305,6 +325,16 @@ uv run pytest             # tests with coverage report (needs the database)
 uv run mypy               # strict type checking
 uv run ruff check .       # lint
 uv run ruff format --check .
+```
+
+For the web interface, from `frontend/`:
+
+```bash
+npm run lint              # Biome lint
+npm run format:check      # Biome formatting
+npm run typecheck         # TypeScript
+npm test                  # Vitest
+npm run build
 ```
 
 ## Design and documentation
