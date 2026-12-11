@@ -7,14 +7,24 @@ import { clearToken } from "../auth/tokenStorage.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import { Button } from "../layout/Button.tsx";
 import { Page } from "../layout/Page.tsx";
+import { MedicationList } from "../medications/MedicationList.tsx";
+import {
+  listMedications,
+  type Medication,
+} from "../medications/medications.ts";
 import { PATHS } from "../paths.ts";
 
 type Account = { name: string };
+
+async function loadAccount() {
+  return (await apiRequest("/api/users/me/")) as Account;
+}
 
 export function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [name, setName] = useState<string | null>(null);
+  const [medications, setMedications] = useState<Medication[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -23,10 +33,11 @@ export function HomePage() {
       return;
     }
     let isStillShown = true;
-    apiRequest("/api/users/me/")
-      .then((account) => {
+    Promise.all([loadAccount(), listMedications()])
+      .then(([account, listed]) => {
         if (isStillShown) {
-          setName((account as Account).name);
+          setName(account.name);
+          setMedications(listed);
           setIsLoading(false);
         }
       })
@@ -71,6 +82,7 @@ export function HomePage() {
       <Button type="button" onClick={logOut}>
         {t("logOut")}
       </Button>
+      {medications !== null && <MedicationList medications={medications} />}
     </Page>
   );
 }
