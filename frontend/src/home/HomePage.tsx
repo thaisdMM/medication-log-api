@@ -5,6 +5,8 @@ import { ApiError, apiRequest } from "../api/client.ts";
 import { errorMessagesFrom } from "../api/errorMessages.ts";
 import { clearToken } from "../auth/tokenStorage.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
+import { Button } from "../layout/Button.tsx";
+import { Page } from "../layout/Page.tsx";
 import { PATHS } from "../paths.ts";
 
 type Account = { name: string };
@@ -56,28 +58,19 @@ export function HomePage() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-slate-50 p-8 text-center">
-      <h1 className="text-5xl font-bold text-blue-800">{t("appName")}</h1>
+    <Page isTextCentred>
       <ErrorMessages messages={errors} />
       {errors.length > 0 && (
-        <button
-          type="button"
-          onClick={tryAgain}
-          className="rounded-lg bg-blue-800 px-6 py-3 text-2xl text-white"
-        >
+        <Button type="button" onClick={tryAgain}>
           {t("tryAgain")}
-        </button>
+        </Button>
       )}
       {name !== null && (
         <p className="text-2xl text-slate-800">{t("loggedInAs", { name })}</p>
       )}
-      <button
-        type="button"
-        onClick={logOut}
-        className="rounded-lg bg-blue-800 px-6 py-3 text-2xl text-white"
-      >
+      <Button type="button" onClick={logOut}>
         {t("logOut")}
-      </button>
-    </main>
+      </Button>
+    </Page>
   );
 }
