@@ -19,6 +19,10 @@ export class ApiError extends Error {
   get isTokenRefused() {
     return this.status === 401;
   }
+
+  get isNotFound() {
+    return this.status === 404;
+  }
 }
 
 function buildHeaders(token: string | null, hasBody: boolean) {

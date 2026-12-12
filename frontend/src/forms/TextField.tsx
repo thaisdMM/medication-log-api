@@ -10,6 +10,7 @@ type TextFieldProps = {
   type: "email" | "password" | "text";
   autoComplete: string;
   inputMode?: "decimal";
+  defaultValue?: string;
   errors?: string[];
 };
 
@@ -19,6 +20,7 @@ export function TextField({
   type,
   autoComplete,
   inputMode,
+  defaultValue,
   errors = [],
 }: TextFieldProps) {
   const { t } = useTranslation();
@@ -38,6 +40,7 @@ export function TextField({
         type={isPassword && isPasswordShown ? "text" : type}
         autoComplete={autoComplete}
         inputMode={inputMode}
+        defaultValue={defaultValue}
         aria-invalid={hasErrors}
         aria-describedby={hasErrors ? errorsId : undefined}
         className={BOX_STYLES}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -9,8 +9,11 @@ import {
   type Answer,
   answerByAddress,
   apiAnswer,
+  dipirona,
+  medicationItem,
   networkDown,
   neverAnswers,
+  vitaminD,
 } from "../test-utils.ts";
 import { HomePage } from "./HomePage.tsx";
 
@@ -18,22 +21,6 @@ const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
 const anaAccount = { id: 7, name: "Ana" };
 const loggedInAsAna = i18n.t("loggedInAs", { name: anaAccount.name });
-const dipirona = {
-  id: 1,
-  name: "Dipirona",
-  concentration_value: "500",
-  concentration_unit: "mg",
-  form: "tablet",
-  state: "in_use",
-};
-const vitaminD = {
-  id: 2,
-  name: "Vitamin D",
-  concentration_value: null,
-  concentration_unit: "",
-  form: "",
-  state: "suspended",
-};
 const ME_URL = "https://api.test/api/users/me/";
 const LIST_URL = "https://api.test/api/medications/";
 const LOGOUT_URL = "https://api.test/api/auth/logout/";
@@ -82,14 +69,6 @@ function openHomePage() {
 
 async function clickLogOut() {
   await userEvent.click(screen.getByRole("button", { name: texts.logOut }));
-}
-
-async function medicationItem(name: string) {
-  const item = (await screen.findByText(name)).closest("li");
-  if (item === null) {
-    throw new Error(`${name} is not inside a list item.`);
-  }
-  return within(item);
 }
 
 beforeEach(() => {

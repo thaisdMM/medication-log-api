@@ -164,12 +164,20 @@ test("clears the earlier errors when the form is sent again", async () => {
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-test("blocks the button while the medication is on its way", async () => {
+test("blocks the save button while the medication is on its way", async () => {
   fetchMock.mockImplementation(neverAnswers);
 
   await clickSave();
 
   expect(screen.getByRole("button", { name: texts.save })).toBeDisabled();
+});
+
+test("blocks the cancel button while the medication is on its way", async () => {
+  fetchMock.mockImplementation(neverAnswers);
+
+  await clickSave();
+
+  expect(screen.getByRole("button", { name: texts.cancel })).toBeDisabled();
 });
 
 test("goes to the login when the API refuses the token", async () => {
@@ -181,7 +189,7 @@ test("goes to the login when the API refuses the token", async () => {
 });
 
 test("opens the list when the person cancels", async () => {
-  await userEvent.click(screen.getByRole("link", { name: texts.cancel }));
+  await userEvent.click(screen.getByRole("button", { name: texts.cancel }));
 
   expect(screen.getByText("The home page")).toBeInTheDocument();
 });

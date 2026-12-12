@@ -1,8 +1,28 @@
+import { screen, within } from "@testing-library/react";
 import type { Mock } from "vitest";
+import type { Medication } from "./medications/medications.ts";
 
 type FetchMock = Mock<typeof fetch>;
 
 export type Answer = () => Promise<Response>;
+
+export const dipirona: Medication = {
+  id: 1,
+  name: "Dipirona",
+  concentration_value: "500",
+  concentration_unit: "mg",
+  form: "tablet",
+  state: "in_use",
+};
+
+export const vitaminD: Medication = {
+  id: 2,
+  name: "Vitamin D",
+  concentration_value: null,
+  concentration_unit: "",
+  form: "",
+  state: "suspended",
+};
 
 export const networkDown = () =>
   Promise.reject(new TypeError("Failed to fetch"));
@@ -37,4 +57,12 @@ export function answerByAddress(
 export function sentRequest(fetchMock: FetchMock, callIndex: number) {
   const [url, init] = fetchMock.mock.calls[callIndex];
   return { url, method: init?.method, body: JSON.parse(String(init?.body)) };
+}
+
+export async function medicationItem(name: string) {
+  const item = (await screen.findByText(name)).closest("li");
+  if (item === null) {
+    throw new Error(`${name} is not inside a list item.`);
+  }
+  return within(item);
 }

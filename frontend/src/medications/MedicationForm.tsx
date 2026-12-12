@@ -10,8 +10,8 @@ import {
 } from "../forms/formErrors.ts";
 import { SelectField } from "../forms/SelectField.tsx";
 import { TextField } from "../forms/TextField.tsx";
+import { useIsStillShown } from "../forms/useIsStillShown.ts";
 import { Button } from "../layout/Button.tsx";
-import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { PATHS } from "../paths.ts";
 import {
   CONCENTRATION_UNITS,
@@ -47,33 +47,43 @@ function optionsOf<Value extends string>(
 }
 
 type MedicationFormProps = {
+  medication?: MedicationFields;
   save: (medication: MedicationFields) => Promise<void>;
 };
 
-export function MedicationForm({ save }: MedicationFormProps) {
+export function MedicationForm({ medication, save }: MedicationFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
+  const isStillShown = useIsStillShown();
   const noChoice = { value: "", label: t("noChoice") };
+
+  function openList() {
+    navigate(PATHS.home);
+  }
 
   async function sendMedication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const medication = fieldsFrom(new FormData(event.currentTarget));
+    const filledIn = fieldsFrom(new FormData(event.currentTarget));
     setErrors(NO_ERRORS);
     setSending(true);
     try {
-      await save(medication);
+      await save(filledIn);
     } catch (error) {
       if (error instanceof ApiError && error.isTokenRefused) {
-        navigate(PATHS.login, { replace: true });
+        if (isStillShown.current) {
+          navigate(PATHS.login, { replace: true });
+        }
         return;
       }
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
       setSending(false);
       return;
     }
-    navigate(PATHS.home);
+    if (isStillShown.current) {
+      openList();
+    }
   }
 
   return (
@@ -88,6 +98,7 @@ export function MedicationForm({ save }: MedicationFormProps) {
         label={t("name")}
         type="text"
         autoComplete="off"
+        defaultValue={medication?.name}
         errors={errors.fields.name}
       />
       <TextField
@@ -96,6 +107,7 @@ export function MedicationForm({ save }: MedicationFormProps) {
         type="text"
         autoComplete="off"
         inputMode="decimal"
+        defaultValue={medication?.concentration_value ?? undefined}
         errors={errors.fields.concentration_value}
       />
       <SelectField
@@ -105,27 +117,34 @@ export function MedicationForm({ save }: MedicationFormProps) {
           noChoice,
           ...optionsOf(CONCENTRATION_UNITS, (unit) => t(`units.${unit}`)),
         ]}
+        defaultValue={medication?.concentration_unit}
         errors={errors.fields.concentration_unit}
       />
       <SelectField
         name="form"
         label={t("form")}
         options={[noChoice, ...optionsOf(FORMS, (form) => t(`forms.${form}`))]}
+        defaultValue={medication?.form}
         errors={errors.fields.form}
       />
       <SelectField
         name="state"
         label={t("state")}
         options={optionsOf(STATES, (state) => t(`states.${state}`))}
-        defaultValue="in_use"
+        defaultValue={medication?.state ?? "in_use"}
         errors={errors.fields.state}
       />
       <Button type="submit" disabled={sending}>
         {t("save")}
       </Button>
-      <ButtonLink to={PATHS.home} variant="secondary">
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={openList}
+        disabled={sending}
+      >
         {t("cancel")}
-      </ButtonLink>
+      </Button>
     </form>
   );
 }
