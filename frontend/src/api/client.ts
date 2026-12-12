@@ -57,7 +57,7 @@ export async function apiRequest(
 
   if (!response.ok) {
     const error = new ApiError(response.status, responseBody);
-    if (error.isTokenRefused && token !== null) {
+    if (error.isTokenRefused && readToken() === token) {
       clearToken();
     }
     throw error;
