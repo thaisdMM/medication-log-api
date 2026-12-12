@@ -3,6 +3,7 @@ import { LoginPage } from "./auth/LoginPage.tsx";
 import { RequireToken } from "./auth/RequireToken.tsx";
 import { SignUpPage } from "./auth/SignUpPage.tsx";
 import { HomePage } from "./home/HomePage.tsx";
+import { EditMedicationPage } from "./medications/EditMedicationPage.tsx";
 import { NewMedicationPage } from "./medications/NewMedicationPage.tsx";
 import { PATHS } from "./paths.ts";
 
@@ -24,6 +25,14 @@ function App() {
         element={
           <RequireToken>
             <NewMedicationPage />
+          </RequireToken>
+        }
+      />
+      <Route
+        path={PATHS.editMedication}
+        element={
+          <RequireToken>
+            <EditMedicationPage />
           </RequireToken>
         }
       />

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App.tsx";
 import { saveToken } from "./auth/tokenStorage.ts";
 import { resources } from "./i18n/resources.ts";
-import { answerByAddress, apiAnswer } from "./test-utils.ts";
+import { answerByAddress, apiAnswer, dipirona } from "./test-utils.ts";
 
 const texts = resources.en.translation;
 
@@ -21,6 +21,7 @@ beforeEach(() => {
   answerByAddress(fetchMock, {
     "https://api.test/api/users/me/": apiAnswer(200, { id: 7, name: "Ana" }),
     "https://api.test/api/medications/": apiAnswer(200, []),
+    "https://api.test/api/medications/1/": apiAnswer(200, dipirona),
   });
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -56,6 +57,20 @@ test("opens the new medication page at its address", () => {
 
 test("sends a person without a token from the new medication page to the login", () => {
   openAddress("/medications/new");
+
+  expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
+});
+
+test("opens the edit page of a medication at its address", async () => {
+  saveToken("abc123");
+
+  openAddress("/medications/1/edit");
+
+  expect(await screen.findByLabelText(texts.name)).toHaveValue("Dipirona");
+});
+
+test("sends a person without a token from the edit page to the login", () => {
+  openAddress("/medications/1/edit");
 
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });

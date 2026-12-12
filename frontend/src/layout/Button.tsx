@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 
 export const VARIANT_STYLES = {
   primary:
     "px-6 py-3 text-2xl bg-blue-800 text-white enabled:hover:bg-blue-900 enabled:active:bg-blue-950 disabled:bg-slate-500",
   secondary:
-    "border-2 border-blue-800 px-4 py-2 text-xl bg-white text-blue-800 enabled:hover:bg-blue-50 enabled:active:bg-blue-100",
+    "border-2 border-blue-800 px-4 py-2 text-xl bg-white text-blue-800 enabled:hover:bg-blue-50 enabled:active:bg-blue-100 disabled:border-slate-500 disabled:text-slate-500",
 };
 
 export const BUTTON_BASE_STYLES =
@@ -14,7 +14,7 @@ type ButtonProps = {
   children: ReactNode;
   type: "button" | "submit";
   variant?: keyof typeof VARIANT_STYLES;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
   "aria-controls"?: string;
 };
