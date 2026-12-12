@@ -105,3 +105,17 @@ test("clears the saved token when the API refuses it", async () => {
 
   expect(readToken()).toBeNull();
 });
+
+test("keeps the token of a new login when an earlier token is refused", async () => {
+  saveToken("earlier");
+  fetchMock.mockImplementation(async () => {
+    saveToken("new login");
+    return jsonResponse(401, { detail: "Invalid token." });
+  });
+
+  await apiRequest("/api/medications/1/", { method: "DELETE" }).catch(
+    () => undefined,
+  );
+
+  expect(readToken()).toBe("new login");
+});
