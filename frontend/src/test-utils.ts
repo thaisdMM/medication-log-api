@@ -38,6 +38,9 @@ export function apiAnswer(status: number, body: unknown): Answer {
   return () => Promise.resolve(jsonResponse(status, body));
 }
 
+export const noContent: Answer = () =>
+  Promise.resolve(new Response(null, { status: 204 }));
+
 export const neverAnswers: Answer = () =>
   new Promise<Response>(() => undefined);
 

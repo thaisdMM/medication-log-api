@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
+import { AccountPage } from "./account/AccountPage.tsx";
 import { LoginPage } from "./auth/LoginPage.tsx";
 import { RequireToken } from "./auth/RequireToken.tsx";
 import { SignUpPage } from "./auth/SignUpPage.tsx";
@@ -17,6 +18,14 @@ function App() {
         element={
           <RequireToken>
             <HomePage />
+          </RequireToken>
+        }
+      />
+      <Route
+        path={PATHS.account}
+        element={
+          <RequireToken>
+            <AccountPage />
           </RequireToken>
         }
       />

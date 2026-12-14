@@ -5,6 +5,7 @@ import { LoadError } from "../api/LoadError.tsx";
 import { useLoaded } from "../api/useLoaded.ts";
 import { clearToken } from "../auth/tokenStorage.ts";
 import { Button } from "../layout/Button.tsx";
+import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { Page } from "../layout/Page.tsx";
 import { MedicationList } from "../medications/MedicationList.tsx";
 import { listMedications } from "../medications/medications.ts";
@@ -43,6 +44,9 @@ export function HomePage() {
           {t("loggedInAs", { name: data.name })}
         </p>
       )}
+      <ButtonLink to={PATHS.account} variant="secondary">
+        {t("myAccount")}
+      </ButtonLink>
       <Button type="button" onClick={logOut}>
         {t("logOut")}
       </Button>

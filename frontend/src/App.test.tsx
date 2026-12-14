@@ -22,6 +22,7 @@ beforeEach(() => {
     "https://api.test/api/users/me/": apiAnswer(200, { id: 7, name: "Ana" }),
     "https://api.test/api/medications/": apiAnswer(200, []),
     "https://api.test/api/medications/1/": apiAnswer(200, dipirona),
+    "https://api.test/api/telegram/link/": apiAnswer(404, {}),
   });
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -71,6 +72,22 @@ test("opens the edit page of a medication at its address", async () => {
 
 test("sends a person without a token from the edit page to the login", () => {
   openAddress("/medications/1/edit");
+
+  expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
+});
+
+test("opens the account page at its address", () => {
+  saveToken("abc123");
+
+  openAddress("/account");
+
+  expect(
+    screen.getByRole("heading", { name: texts.myAccount }),
+  ).toBeInTheDocument();
+});
+
+test("sends a person without a token from the account page to the login", () => {
+  openAddress("/account");
 
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });

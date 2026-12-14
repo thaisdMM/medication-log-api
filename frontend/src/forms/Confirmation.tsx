@@ -8,26 +8,28 @@ import { PATHS } from "../paths.ts";
 import { ErrorMessages } from "./ErrorMessages.tsx";
 import { useIsStillShown } from "./useIsStillShown.ts";
 
-type DeleteConfirmationProps = {
+type ConfirmationProps = {
   question: string;
-  remove: () => Promise<void>;
-  onDeleted: () => void;
+  confirmLabel: string;
+  confirm: () => Promise<void>;
+  onConfirmed: () => void;
   onCancel: () => void;
 };
 
-export function DeleteConfirmation({
+export function Confirmation({
   question,
-  remove,
-  onDeleted,
+  confirmLabel,
+  confirm,
+  onConfirmed,
   onCancel,
-}: DeleteConfirmationProps) {
+}: ConfirmationProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isStillShown = useIsStillShown();
   const [errors, setErrors] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
 
-  async function sendDeletion(event: MouseEvent) {
+  async function sendConfirmation(event: MouseEvent) {
     const isSecondOfDoubleClick = event.detail > 1;
     if (isSecondOfDoubleClick) {
       return;
@@ -35,7 +37,7 @@ export function DeleteConfirmation({
     setErrors([]);
     setSending(true);
     try {
-      await remove();
+      await confirm();
     } catch (error) {
       if (error instanceof ApiError && error.isTokenRefused) {
         if (isStillShown.current) {
@@ -47,7 +49,7 @@ export function DeleteConfirmation({
       setSending(false);
       return;
     }
-    onDeleted();
+    onConfirmed();
   }
 
   return (
@@ -55,8 +57,8 @@ export function DeleteConfirmation({
       <p>{question}</p>
       <ErrorMessages messages={errors} />
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="button" onClick={sendDeletion} disabled={sending}>
-          {t("confirmDelete")}
+        <Button type="button" onClick={sendConfirmation} disabled={sending}>
+          {confirmLabel}
         </Button>
         <Button
           type="button"

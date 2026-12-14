@@ -34,6 +34,15 @@ export const resources = {
       noChoice: "None",
       save: "Save",
       cancel: "Cancel",
+      myAccount: "My account",
+      telegram: "Telegram",
+      telegramPurpose:
+        "Link your Telegram to see your medications in use in a chat with the bot.",
+      linkedSince: "Linked since {{date, datetime(dateStyle: long)}}",
+      unlink: "Unlink",
+      unlinkQuestion:
+        "Unlink Telegram? The bot stops showing your medications until you link it again.",
+      confirmUnlink: "Yes, unlink",
       units: { mg: "mg", g: "g", ml: "ml", other: "other unit" },
       forms: {
         tablet: "tablet",

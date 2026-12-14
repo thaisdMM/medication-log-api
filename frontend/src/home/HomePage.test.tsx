@@ -13,6 +13,7 @@ import {
   medicationItem,
   networkDown,
   neverAnswers,
+  noContent,
   vitaminD,
 } from "../test-utils.ts";
 import { HomePage } from "./HomePage.tsx";
@@ -24,9 +25,6 @@ const loggedInAsAna = i18n.t("loggedInAs", { name: anaAccount.name });
 const ME_URL = "https://api.test/api/users/me/";
 const LIST_URL = "https://api.test/api/medications/";
 const LOGOUT_URL = "https://api.test/api/auth/logout/";
-
-const noContent: Answer = () =>
-  Promise.resolve(new Response(null, { status: 204 }));
 
 function answerAccountAndList(
   medications: unknown[],
@@ -62,6 +60,7 @@ function openHomePage() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<p>The login page</p>} />
         <Route path="/medications/new" element={<p>The new medication</p>} />
+        <Route path="/account" element={<p>The account page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -186,6 +185,14 @@ test("opens the new medication page from the home page", async () => {
   );
 
   expect(screen.getByText("The new medication")).toBeInTheDocument();
+});
+
+test("opens the account page from the home page", async () => {
+  openHomePage();
+
+  await userEvent.click(screen.getByRole("link", { name: texts.myAccount }));
+
+  expect(screen.getByText("The account page")).toBeInTheDocument();
 });
 
 test("loads the name again when the person tries again", async () => {
