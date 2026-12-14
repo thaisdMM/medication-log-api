@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Confirmation } from "../forms/Confirmation.tsx";
 import { Button } from "../layout/Button.tsx";
+import { LinkRequest } from "./LinkRequest.tsx";
 import { unlinkTelegram } from "./telegramLink.ts";
 
 type LinkedProps = { linkedAt: string; onUnlinked: () => void };
@@ -44,7 +45,7 @@ export function TelegramSection({ initialLinkedAt }: TelegramSectionProps) {
     <section className="flex w-full flex-col gap-4 rounded-lg border-2 border-slate-300 bg-white p-4 text-2xl text-slate-800">
       <h3 className="font-bold">{t("telegram")}</h3>
       {linkedAt === null ? (
-        <p>{t("telegramPurpose")}</p>
+        <LinkRequest onLinked={setLinkedAt} />
       ) : (
         <Linked linkedAt={linkedAt} onUnlinked={() => setLinkedAt(null)} />
       )}
