@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Page } from "../layout/Page.tsx";
-import { SectionTitle } from "../layout/SectionTitle.tsx";
+import { InnerPage } from "../layout/InnerPage.tsx";
 import { MedicationForm } from "./MedicationForm.tsx";
 import { createMedication } from "./medications.ts";
 
@@ -8,9 +7,8 @@ export function NewMedicationPage() {
   const { t } = useTranslation();
 
   return (
-    <Page>
-      <SectionTitle>{t("addMedication")}</SectionTitle>
+    <InnerPage title={t("addMedication")}>
       <MedicationForm save={createMedication} />
-    </Page>
+    </InnerPage>
   );
 }

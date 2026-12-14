@@ -60,7 +60,7 @@ function openHomePage() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<p>The login page</p>} />
         <Route path="/medications/new" element={<p>The new medication</p>} />
-        <Route path="/account" element={<p>The account page</p>} />
+        <Route path="/telegram" element={<p>The Telegram page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -187,12 +187,12 @@ test("opens the new medication page from the home page", async () => {
   expect(screen.getByText("The new medication")).toBeInTheDocument();
 });
 
-test("opens the account page from the home page", async () => {
+test("opens the Telegram page from the home page", async () => {
   openHomePage();
 
-  await userEvent.click(screen.getByRole("link", { name: texts.myAccount }));
+  await userEvent.click(screen.getByRole("link", { name: texts.telegram }));
 
-  expect(screen.getByText("The account page")).toBeInTheDocument();
+  expect(screen.getByText("The Telegram page")).toBeInTheDocument();
 });
 
 test("loads the name again when the person tries again", async () => {

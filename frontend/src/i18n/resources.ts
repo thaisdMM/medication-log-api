@@ -22,7 +22,7 @@ export const resources = {
       noMedicationsYet: "No medications yet",
       addMedication: "Add a medication",
       editMedication: "Edit medication",
-      backToList: "Back to the list",
+      backToMedications: "Back to your medications",
       edit: "Edit",
       delete: "Delete",
       deleteQuestion: "Delete {{name}}? This cannot be undone.",
@@ -34,7 +34,6 @@ export const resources = {
       noChoice: "None",
       save: "Save",
       cancel: "Cancel",
-      myAccount: "My account",
       telegram: "Telegram",
       telegramPurpose:
         "Link your Telegram to see your medications in use in a chat with the bot.",

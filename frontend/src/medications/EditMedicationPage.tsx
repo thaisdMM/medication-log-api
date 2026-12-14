@@ -4,8 +4,7 @@ import { useParams } from "react-router";
 import { LoadError } from "../api/LoadError.tsx";
 import { useLoaded } from "../api/useLoaded.ts";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
-import { Page } from "../layout/Page.tsx";
-import { SectionTitle } from "../layout/SectionTitle.tsx";
+import { InnerPage } from "../layout/InnerPage.tsx";
 import { PATHS } from "../paths.ts";
 import { MedicationForm } from "./MedicationForm.tsx";
 import { getMedication, updateMedication } from "./medications.ts";
@@ -20,7 +19,7 @@ function EditMedication({ id }: { id: string }) {
       <>
         <LoadError error={error} tryAgain={tryAgain} />
         <ButtonLink to={PATHS.home} variant="secondary">
-          {t("backToList")}
+          {t("backToMedications")}
         </ButtonLink>
       </>
     );
@@ -41,9 +40,8 @@ export function EditMedicationPage() {
   const { id = "" } = useParams();
 
   return (
-    <Page>
-      <SectionTitle>{t("editMedication")}</SectionTitle>
+    <InnerPage title={t("editMedication")}>
       <EditMedication key={id} id={id} />
-    </Page>
+    </InnerPage>
   );
 }

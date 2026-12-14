@@ -2,7 +2,7 @@ export const PATHS = {
   home: "/",
   login: "/login",
   signUp: "/signup",
-  account: "/account",
+  telegram: "/telegram",
   newMedication: "/medications/new",
   editMedication: "/medications/:id/edit",
 } as const;

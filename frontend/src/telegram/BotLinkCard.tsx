@@ -34,7 +34,7 @@ export function BotLinkCard({ botLink, onExpired }: BotLinkCardProps) {
         size={QR_CODE_SIZE}
         marginSize={QR_CODE_MARGIN}
         title={t("qrCodeTitle")}
-        className="self-center"
+        className="h-auto max-w-full self-center"
       />
       <p>{t("validUntil", { time: new Date(expiresAt) })}</p>
     </>

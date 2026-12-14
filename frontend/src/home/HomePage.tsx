@@ -44,8 +44,8 @@ export function HomePage() {
           {t("loggedInAs", { name: data.name })}
         </p>
       )}
-      <ButtonLink to={PATHS.account} variant="secondary">
-        {t("myAccount")}
+      <ButtonLink to={PATHS.telegram} variant="secondary">
+        {t("telegram")}
       </ButtonLink>
       <Button type="button" onClick={logOut}>
         {t("logOut")}

@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from "react-router";
-import { AccountPage } from "./account/AccountPage.tsx";
 import { LoginPage } from "./auth/LoginPage.tsx";
 import { RequireToken } from "./auth/RequireToken.tsx";
 import { SignUpPage } from "./auth/SignUpPage.tsx";
@@ -7,6 +6,7 @@ import { HomePage } from "./home/HomePage.tsx";
 import { EditMedicationPage } from "./medications/EditMedicationPage.tsx";
 import { NewMedicationPage } from "./medications/NewMedicationPage.tsx";
 import { PATHS } from "./paths.ts";
+import { TelegramPage } from "./telegram/TelegramPage.tsx";
 
 function App() {
   return (
@@ -22,10 +22,10 @@ function App() {
         }
       />
       <Route
-        path={PATHS.account}
+        path={PATHS.telegram}
         element={
           <RequireToken>
-            <AccountPage />
+            <TelegramPage />
           </RequireToken>
         }
       />

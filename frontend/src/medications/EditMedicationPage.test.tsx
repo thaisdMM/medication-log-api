@@ -162,12 +162,12 @@ test("shows the message the API sends when the medication does not exist", async
   expect(await screen.findByRole("alert")).toHaveTextContent(NOT_FOUND_MESSAGE);
 });
 
-test("goes back to the list when the medication does not exist", async () => {
+test("goes back to the medications when the medication does not exist", async () => {
   fetchMock.mockImplementation(apiAnswer(404, { detail: NOT_FOUND_MESSAGE }));
   openEditPage();
 
   await userEvent.click(
-    await screen.findByRole("link", { name: texts.backToList }),
+    await screen.findByRole("link", { name: texts.backToMedications }),
   );
 
   expect(screen.getByText("The home page")).toBeInTheDocument();

@@ -38,17 +38,15 @@ function Linked({ linkedAt, onUnlinked }: LinkedProps) {
 type TelegramSectionProps = { initialLinkedAt: string | null };
 
 export function TelegramSection({ initialLinkedAt }: TelegramSectionProps) {
-  const { t } = useTranslation();
   const [linkedAt, setLinkedAt] = useState(initialLinkedAt);
 
   return (
-    <section className="flex w-full flex-col gap-4 rounded-lg border-2 border-slate-300 bg-white p-4 text-2xl text-slate-800">
-      <h3 className="font-bold">{t("telegram")}</h3>
+    <div className="flex w-full flex-col items-start gap-4 rounded-lg border-2 border-slate-300 bg-white p-4 text-2xl text-slate-800">
       {linkedAt === null ? (
         <LinkRequest onLinked={setLinkedAt} />
       ) : (
         <Linked linkedAt={linkedAt} onUnlinked={() => setLinkedAt(null)} />
       )}
-    </section>
+    </div>
   );
 }
