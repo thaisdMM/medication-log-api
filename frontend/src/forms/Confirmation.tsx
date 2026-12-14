@@ -1,12 +1,9 @@
 import { type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { ApiError } from "../api/client.ts";
 import { errorMessagesFrom } from "../api/errorMessages.ts";
+import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { Button } from "../layout/Button.tsx";
-import { PATHS } from "../paths.ts";
 import { ErrorMessages } from "./ErrorMessages.tsx";
-import { useIsStillShown } from "./useIsStillShown.ts";
 
 type ConfirmationProps = {
   question: string;
@@ -24,8 +21,7 @@ export function Confirmation({
   onCancel,
 }: ConfirmationProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const isStillShown = useIsStillShown();
+  const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const [errors, setErrors] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
 
@@ -39,10 +35,7 @@ export function Confirmation({
     try {
       await confirm();
     } catch (error) {
-      if (error instanceof ApiError && error.isTokenRefused) {
-        if (isStillShown.current) {
-          navigate(PATHS.login, { replace: true });
-        }
+      if (openLoginIfTokenRefused(error)) {
         return;
       }
       setErrors(errorMessagesFrom(error, t("unexpectedError")));

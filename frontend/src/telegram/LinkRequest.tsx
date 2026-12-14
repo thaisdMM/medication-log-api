@@ -1,12 +1,9 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { ApiError } from "../api/client.ts";
 import { errorMessagesFrom } from "../api/errorMessages.ts";
+import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
-import { useIsStillShown } from "../forms/useIsStillShown.ts";
 import { Button } from "../layout/Button.tsx";
-import { PATHS } from "../paths.ts";
 import { BotLinkCard } from "./BotLinkCard.tsx";
 import {
   type BotLink,
@@ -24,8 +21,7 @@ type LinkRequestProps = { onLinked: (linkedAt: string) => void };
 
 export function LinkRequest({ onLinked }: LinkRequestProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const isStillShown = useIsStillShown();
+  const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const latestSend = useRef(0);
   const [stage, setStage] = useState<Stage>({ name: "noBotLink" });
   const [isNotLinkedYet, setIsNotLinkedYet] = useState(false);
@@ -52,10 +48,7 @@ export function LinkRequest({ onLinked }: LinkRequestProps) {
       if (thisSend !== latestSend.current) {
         return;
       }
-      if (error instanceof ApiError && error.isTokenRefused) {
-        if (isStillShown.current) {
-          navigate(PATHS.login, { replace: true });
-        }
+      if (openLoginIfTokenRefused(error)) {
         return;
       }
       messages = errorMessagesFrom(error, t("unexpectedError"));
