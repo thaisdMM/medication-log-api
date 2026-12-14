@@ -76,18 +76,18 @@ test("sends a person without a token from the edit page to the login", () => {
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });
 
-test("opens the account page at its address", () => {
+test("opens the Telegram page at its address", () => {
   saveToken("abc123");
 
-  openAddress("/account");
+  openAddress("/telegram");
 
   expect(
-    screen.getByRole("heading", { name: texts.myAccount }),
+    screen.getByRole("heading", { name: texts.telegram }),
   ).toBeInTheDocument();
 });
 
-test("sends a person without a token from the account page to the login", () => {
-  openAddress("/account");
+test("sends a person without a token from the Telegram page to the login", () => {
+  openAddress("/telegram");
 
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });

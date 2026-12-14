@@ -14,7 +14,7 @@ import {
   neverAnswers,
   noContent,
 } from "../test-utils.ts";
-import { AccountPage } from "./AccountPage.tsx";
+import { TelegramPage } from "./TelegramPage.tsx";
 
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
@@ -47,12 +47,12 @@ function callsWith(method: string) {
   return fetchMock.mock.calls.filter(([, init]) => init?.method === method);
 }
 
-function openAccountPage() {
+function openTelegramPage() {
   render(
-    <MemoryRouter initialEntries={["/account"]}>
-      <Link to="/signup">Leave the account</Link>
+    <MemoryRouter initialEntries={["/telegram"]}>
+      <Link to="/signup">Leave the page</Link>
       <Routes>
-        <Route path="/account" element={<AccountPage />} />
+        <Route path="/telegram" element={<TelegramPage />} />
         <Route path="/" element={<p>The home page</p>} />
         <Route path="/login" element={<p>The login page</p>} />
         <Route path="/signup" element={<p>The sign-up page</p>} />
@@ -66,7 +66,7 @@ async function click(button: string) {
 }
 
 async function openWithBotLink() {
-  openAccountPage();
+  openTelegramPage();
   await click(texts.generateLink);
   await screen.findByRole("link", { name: texts.openTelegram });
 }
@@ -93,7 +93,7 @@ async function pass(milliseconds: number) {
 
 async function openLinkedAndConfirmUnlink() {
   answers.GET = linked;
-  openAccountPage();
+  openTelegramPage();
   await click(texts.unlink);
   await click(texts.confirmUnlink);
 }
@@ -124,7 +124,7 @@ afterEach(() => {
 });
 
 test("offers to generate a link when the account is not linked", async () => {
-  openAccountPage();
+  openTelegramPage();
 
   expect(
     await screen.findByRole("button", { name: texts.generateLink }),
@@ -132,7 +132,7 @@ test("offers to generate a link when the account is not linked", async () => {
 });
 
 test("creates no link before the person asks for one", async () => {
-  openAccountPage();
+  openTelegramPage();
   await screen.findByRole("button", { name: texts.generateLink });
 
   expect(callsWith("POST")).toHaveLength(0);
@@ -141,17 +141,19 @@ test("creates no link before the person asks for one", async () => {
 test("shows since when the account is linked", async () => {
   answers.GET = linked;
 
-  openAccountPage();
+  openTelegramPage();
 
   expect(
     await screen.findByText("Linked since December 14, 2026"),
   ).toBeInTheDocument();
 });
 
-test("goes back to the list", async () => {
-  openAccountPage();
+test("goes back to the medications", async () => {
+  openTelegramPage();
 
-  await userEvent.click(screen.getByRole("link", { name: texts.backToList }));
+  await userEvent.click(
+    screen.getByRole("link", { name: texts.backToMedications }),
+  );
 
   expect(screen.getByText("The home page")).toBeInTheDocument();
 });
@@ -159,7 +161,7 @@ test("goes back to the list", async () => {
 test("shows a message when the link cannot be loaded", async () => {
   answers.GET = networkDown;
 
-  openAccountPage();
+  openTelegramPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     texts.unexpectedError,
@@ -168,7 +170,7 @@ test("shows a message when the link cannot be loaded", async () => {
 
 test("loads the link again when the person tries again", async () => {
   answers.GET = networkDown;
-  openAccountPage();
+  openTelegramPage();
   await screen.findByRole("alert");
   answers.GET = linked;
 
@@ -180,7 +182,7 @@ test("loads the link again when the person tries again", async () => {
 test("goes to the login when the API refuses the token on opening", async () => {
   answers.GET = refusedToken;
 
-  openAccountPage();
+  openTelegramPage();
 
   expect(await screen.findByText("The login page")).toBeInTheDocument();
 });
@@ -233,7 +235,7 @@ test.each([
   ],
 ])("shows %s when the API %s", async (_message, _case, answer, message) => {
   answers.POST = answer;
-  openAccountPage();
+  openTelegramPage();
 
   await click(texts.generateLink);
 
@@ -242,7 +244,7 @@ test.each([
 
 test("blocks the button while the link is being generated", async () => {
   answers.POST = neverAnswers;
-  openAccountPage();
+  openTelegramPage();
 
   await click(texts.generateLink);
 
@@ -253,7 +255,7 @@ test("blocks the button while the link is being generated", async () => {
 
 test("goes to the login when the API refuses the token on generating a link", async () => {
   answers.POST = refusedToken;
-  openAccountPage();
+  openTelegramPage();
 
   await click(texts.generateLink);
 
@@ -266,11 +268,9 @@ test("stays on the page the person opened when the API refuses the token later",
     new Promise((resolve) => {
       refuseToken = () => resolve(jsonResponse(401, {}));
     });
-  openAccountPage();
+  openTelegramPage();
   await click(texts.generateLink);
-  await userEvent.click(
-    screen.getByRole("link", { name: "Leave the account" }),
-  );
+  await userEvent.click(screen.getByRole("link", { name: "Leave the page" }));
 
   await act(async () => refuseToken());
 
@@ -422,7 +422,7 @@ test("announces to a screen reader that the link has expired", async () => {
 });
 
 test("announces nothing to a screen reader when the page opens", async () => {
-  openAccountPage();
+  openTelegramPage();
   await screen.findByText(texts.telegramPurpose);
 
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -574,9 +574,7 @@ test("shows no error when an earlier check fails late", async () => {
 test("checks nothing after the person leaves the page", async () => {
   await openWithBotLink();
   const checksBefore = callsWith("GET").length;
-  await userEvent.click(
-    screen.getByRole("link", { name: "Leave the account" }),
-  );
+  await userEvent.click(screen.getByRole("link", { name: "Leave the page" }));
 
   await pass(10 * MINUTE);
 
@@ -585,7 +583,7 @@ test("checks nothing after the person leaves the page", async () => {
 
 test("asks for a confirmation before unlinking", async () => {
   answers.GET = linked;
-  openAccountPage();
+  openTelegramPage();
 
   await click(texts.unlink);
 
@@ -594,7 +592,7 @@ test("asks for a confirmation before unlinking", async () => {
 
 test("unlinks nothing before the person confirms", async () => {
   answers.GET = linked;
-  openAccountPage();
+  openTelegramPage();
 
   await click(texts.unlink);
 
@@ -603,7 +601,7 @@ test("unlinks nothing before the person confirms", async () => {
 
 test("closes the confirmation when the person cancels", async () => {
   answers.GET = linked;
-  openAccountPage();
+  openTelegramPage();
   await click(texts.unlink);
 
   await click(texts.cancel);
