@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { errorMessagesFrom } from "../api/errorMessages.ts";
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { Button } from "../layout/Button.tsx";
+import { ButtonPair } from "../layout/ButtonPair.tsx";
 import { ErrorMessages } from "./ErrorMessages.tsx";
 
 type ConfirmationProps = {
@@ -49,8 +50,13 @@ export function Confirmation({
     <div className="mt-2 flex flex-col gap-4">
       <p>{question}</p>
       <ErrorMessages messages={errors} />
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="button" onClick={sendConfirmation} disabled={sending}>
+      <ButtonPair>
+        <Button
+          type="button"
+          size="small"
+          onClick={sendConfirmation}
+          disabled={sending}
+        >
           {confirmLabel}
         </Button>
         <Button
@@ -61,7 +67,7 @@ export function Confirmation({
         >
           {t("cancel")}
         </Button>
-      </div>
+      </ButtonPair>
     </div>
   );
 }
