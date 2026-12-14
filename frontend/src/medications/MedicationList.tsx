@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { generatePath } from "react-router";
-import { DeleteConfirmation } from "../forms/DeleteConfirmation.tsx";
+import { Confirmation } from "../forms/Confirmation.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { SectionTitle } from "../layout/SectionTitle.tsx";
@@ -35,10 +35,11 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
       {details !== "" && <span>{details}</span>}
       <span className="text-xl">{t(`states.${medication.state}`)}</span>
       {isConfirming ? (
-        <DeleteConfirmation
+        <Confirmation
           question={t("deleteQuestion", { name: medication.name })}
-          remove={() => deleteMedication(id)}
-          onDeleted={onDeleted}
+          confirmLabel={t("confirmDelete")}
+          confirm={() => deleteMedication(id)}
+          onConfirmed={onDeleted}
           onCancel={() => setIsConfirming(false)}
         />
       ) : (
