@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ApiError } from "../api/client.ts";
+import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import {
   type FormErrors,
@@ -57,6 +57,7 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
   const isStillShown = useIsStillShown();
+  const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const noChoice = { value: "", label: t("noChoice") };
 
   function openList() {
@@ -71,10 +72,7 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
     try {
       await save(filledIn);
     } catch (error) {
-      if (error instanceof ApiError && error.isTokenRefused) {
-        if (isStillShown.current) {
-          navigate(PATHS.login, { replace: true });
-        }
+      if (openLoginIfTokenRefused(error)) {
         return;
       }
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));

@@ -1,6 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { Link, MemoryRouter, Route, Routes, useParams } from "react-router";
+import {
+  createMemoryRouter,
+  Link,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+  useParams,
+} from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { saveToken } from "../auth/tokenStorage.ts";
 import i18n from "../i18n/index.ts";
@@ -240,6 +248,25 @@ test("goes to the login when the API refuses the token", async () => {
   await confirmDeletionOf(dipirona);
 
   expect(await screen.findByText("The login page")).toBeInTheDocument();
+});
+
+test("does not go back to the list from the login when the API refused the token", async () => {
+  fetchMock.mockResolvedValue(jsonResponse(401, { detail: "Invalid token." }));
+  const router = createMemoryRouter(
+    [
+      { path: "/signup", element: <p>The sign-up page</p> },
+      { path: "/", element: <MedicationList medications={[dipirona]} /> },
+      { path: "/login", element: <p>The login page</p> },
+    ],
+    { initialEntries: ["/signup", "/"] },
+  );
+  render(<RouterProvider router={router} />);
+  await confirmDeletionOf(dipirona);
+  await screen.findByText("The login page");
+
+  await act(() => router.navigate(-1));
+
+  expect(screen.getByText("The sign-up page")).toBeInTheDocument();
 });
 
 test("stays on the page the person opened when the API refuses the token later", async () => {
