@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { LoadError } from "../api/LoadError.tsx";
 import { useLoaded } from "../api/useLoaded.ts";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
-import { InnerPage } from "../layout/InnerPage.tsx";
+import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
 import { PATHS } from "../paths.ts";
 import { MedicationForm } from "./MedicationForm.tsx";
 import { getMedication, updateMedication } from "./medications.ts";
@@ -40,8 +40,8 @@ export function EditMedicationPage() {
   const { id = "" } = useParams();
 
   return (
-    <InnerPage title={t("editMedication")}>
+    <PageWithTopBar title={t("editMedication")}>
       <EditMedication key={id} id={id} />
-    </InnerPage>
+    </PageWithTopBar>
   );
 }

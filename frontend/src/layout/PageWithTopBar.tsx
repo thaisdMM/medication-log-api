@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "./SectionTitle.tsx";
 
-type InnerPageProps = { title: string; children: ReactNode };
+type PageWithTopBarProps = { title: string; children: ReactNode };
 
-export function InnerPage({ title, children }: InnerPageProps) {
+export function PageWithTopBar({ title, children }: PageWithTopBarProps) {
   const { t } = useTranslation();
 
   return (
