@@ -7,6 +7,10 @@ const POINTER_STYLES = {
   secondary: "hover:bg-blue-50 hover:shadow-md active:bg-blue-100",
 };
 
+export function buttonLinkStyles(variant: keyof typeof VARIANT_STYLES) {
+  return `${BUTTON_BASE_STYLES} text-center ${VARIANT_STYLES[variant]} ${POINTER_STYLES[variant]}`;
+}
+
 type ButtonLinkProps = {
   children: ReactNode;
   to: string;
@@ -19,10 +23,7 @@ export function ButtonLink({
   variant = "primary",
 }: ButtonLinkProps) {
   return (
-    <Link
-      to={to}
-      className={`${BUTTON_BASE_STYLES} text-center ${VARIANT_STYLES[variant]} ${POINTER_STYLES[variant]}`}
-    >
+    <Link to={to} className={buttonLinkStyles(variant)}>
       {children}
     </Link>
   );
