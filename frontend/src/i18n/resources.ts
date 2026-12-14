@@ -38,6 +38,19 @@ export const resources = {
       telegram: "Telegram",
       telegramPurpose:
         "Link your Telegram to see your medications in use in a chat with the bot.",
+      generateLink: "Generate a link",
+      generateNewLink: "Generate a new link",
+      openBotLink:
+        "Open the link, or scan the QR code with your phone. Then tap Start in Telegram.",
+      openTelegram: "Open Telegram",
+      qrCodeTitle: "QR code that opens the bot in Telegram",
+      validUntil:
+        "Valid until {{time, datetime(hour: 2-digit; minute: 2-digit; hourCycle: h23)}}",
+      checkAgain: "I've opened the link, check again",
+      checkingLink: "Checking your link…",
+      notLinkedYet:
+        "Not linked yet. Open the link and tap Start in Telegram, then check again.",
+      linkExpired: "This link has expired.",
       linkedSince: "Linked since {{date, datetime(dateStyle: long)}}",
       unlink: "Unlink",
       unlinkQuestion:
