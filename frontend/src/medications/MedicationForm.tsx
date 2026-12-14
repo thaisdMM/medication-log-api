@@ -12,6 +12,7 @@ import { SelectField } from "../forms/SelectField.tsx";
 import { TextField } from "../forms/TextField.tsx";
 import { useIsStillShown } from "../forms/useIsStillShown.ts";
 import { Button } from "../layout/Button.tsx";
+import { ButtonPair } from "../layout/ButtonPair.tsx";
 import { PATHS } from "../paths.ts";
 import {
   CONCENTRATION_UNITS,
@@ -132,17 +133,19 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
         defaultValue={medication?.state ?? "in_use"}
         errors={errors.fields.state}
       />
-      <Button type="submit" disabled={sending}>
-        {t("save")}
-      </Button>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={openList}
-        disabled={sending}
-      >
-        {t("cancel")}
-      </Button>
+      <ButtonPair>
+        <Button type="submit" size="small" disabled={sending}>
+          {t("save")}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={openList}
+          disabled={sending}
+        >
+          {t("cancel")}
+        </Button>
+      </ButtonPair>
     </form>
   );
 }

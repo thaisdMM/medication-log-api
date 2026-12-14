@@ -5,6 +5,7 @@ import { generatePath } from "react-router";
 import { Confirmation } from "../forms/Confirmation.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
+import { ButtonPair } from "../layout/ButtonPair.tsx";
 import { SectionTitle } from "../layout/SectionTitle.tsx";
 import { PATHS } from "../paths.ts";
 import { deleteMedication, type Medication } from "./medications.ts";
@@ -43,20 +44,22 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
           onCancel={() => setIsConfirming(false)}
         />
       ) : (
-        <div className="mt-2 flex flex-wrap gap-4">
-          <ButtonLink
-            to={generatePath(PATHS.editMedication, { id })}
-            variant="secondary"
-          >
-            {t("edit")}
-          </ButtonLink>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setIsConfirming(true)}
-          >
-            {t("delete")}
-          </Button>
+        <div className="mt-2">
+          <ButtonPair>
+            <ButtonLink
+              to={generatePath(PATHS.editMedication, { id })}
+              variant="secondary"
+            >
+              {t("edit")}
+            </ButtonLink>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsConfirming(true)}
+            >
+              {t("delete")}
+            </Button>
+          </ButtonPair>
         </div>
       )}
     </li>
