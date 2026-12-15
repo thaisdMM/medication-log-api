@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { AccountSettingsCard } from "../account/AccountSettingsCard.tsx";
+import { AccountSettingsLink } from "../account/AccountSettingsLink.tsx";
 import { apiRequest } from "../api/client.ts";
 import { useLoaded } from "../api/useLoaded.ts";
 import { clearToken } from "../auth/tokenStorage.ts";
@@ -83,8 +85,11 @@ export function HomePage() {
     <PageWithTopBar topBarContent={topBarContent} isWide>
       {isNameWarningShown && <NameNotLoaded tryAgain={account.tryAgain} />}
       <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
-        <div className="md:col-start-2 md:row-start-2">
+        <div className="flex flex-col gap-4 md:col-start-2 md:row-start-2">
           <TelegramCard />
+          <div className="hidden md:block">
+            <AccountSettingsCard />
+          </div>
         </div>
         <MedicationsSection
           medications={medications.data}
@@ -92,6 +97,9 @@ export function HomePage() {
           isLoading={medications.isLoading}
           tryAgain={tryAgain}
         />
+        <div className="md:hidden">
+          <AccountSettingsLink />
+        </div>
       </div>
     </PageWithTopBar>
   );

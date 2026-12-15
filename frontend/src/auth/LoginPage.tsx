@@ -14,7 +14,9 @@ import { PATHS } from "../paths.ts";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
 
-export type LoginState = { accountCreated?: boolean; returnTo?: string } | null;
+export type LoginNotice = "accountCreated" | "loggedOutEverywhere";
+
+export type LoginState = { notice?: LoginNotice; returnTo?: string } | null;
 
 const SHOWN_FIELDS = ["email", "password"];
 
@@ -22,9 +24,7 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const state = useLocation().state as LoginState;
-  const [isNoticeShown, setIsNoticeShown] = useState(
-    state?.accountCreated === true,
-  );
+  const [notice, setNotice] = useState(state?.notice ?? null);
   const [returnTo] = useState(state?.returnTo ?? PATHS.home);
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
@@ -42,7 +42,7 @@ export function LoginPage() {
   async function sendLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setIsNoticeShown(false);
+    setNotice(null);
     setErrors(NO_ERRORS);
     setSending(true);
     try {
@@ -64,9 +64,9 @@ export function LoginPage() {
         noValidate
         className="flex w-full flex-col gap-6"
       >
-        {isNoticeShown && (
+        {notice !== null && (
           <p role="status" className="text-xl text-slate-800">
-            {t("accountCreated")}
+            {t(notice)}
           </p>
         )}
         <ErrorMessages messages={errors.form} />

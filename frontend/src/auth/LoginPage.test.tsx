@@ -17,7 +17,7 @@ import { readToken, saveToken } from "./tokenStorage.ts";
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
 const credentialsError = "Unable to log in with the provided credentials.";
-const fromSignUp = { pathname: "/login", state: { accountCreated: true } };
+const fromSignUp = { pathname: "/login", state: { notice: "accountCreated" } };
 
 function openLoginPage(entry: InitialEntry = "/login") {
   render(
