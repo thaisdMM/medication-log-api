@@ -86,6 +86,10 @@ function openHomePage() {
         <Route path="/login" element={<p>The login page</p>} />
         <Route path="/medications/new" element={<p>The new medication</p>} />
         <Route path="/telegram" element={<p>The Telegram page</p>} />
+        <Route
+          path="/account-settings"
+          element={<p>The account settings page</p>}
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -378,6 +382,36 @@ test("puts the Telegram card before the medications", async () => {
     screen
       .getByRole("region", { name: texts.telegram })
       .compareDocumentPosition(title),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+function accountSettingsCard() {
+  return within(screen.getByRole("region", { name: texts.accountSettings }));
+}
+
+test.each([
+  ["the link for phones", () => screen, texts.accountSettings],
+  ["the card for computers", accountSettingsCard, texts.openSettings],
+])(
+  "opens the account settings page from %s",
+  async (_case, place, linkName) => {
+    openHomePage();
+
+    await userEvent.click(place().getByRole("link", { name: linkName }));
+
+    expect(screen.getByText("The account settings page")).toBeInTheDocument();
+  },
+);
+
+test("puts the link to the account settings after the medications", async () => {
+  openHomePage();
+
+  const list = await screen.findByRole("list");
+
+  expect(
+    list.compareDocumentPosition(
+      screen.getByRole("link", { name: texts.accountSettings }),
+    ),
   ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 

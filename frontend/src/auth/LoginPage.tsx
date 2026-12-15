@@ -14,7 +14,7 @@ import { PATHS } from "../paths.ts";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
 
-export type LoginNotice = "accountCreated";
+export type LoginNotice = "accountCreated" | "loggedOutEverywhere";
 
 export type LoginState = { notice?: LoginNotice; returnTo?: string } | null;
 

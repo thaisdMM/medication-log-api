@@ -127,6 +127,22 @@ test("sends a person without a token from the Telegram page to the login", () =>
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
 });
 
+test("opens the account settings page at its address", () => {
+  saveToken("abc123");
+
+  openAddress("/account-settings");
+
+  expect(
+    screen.getByRole("button", { name: texts.logOutEverywhere }),
+  ).toBeInTheDocument();
+});
+
+test("sends a person without a token from the account settings page to the login", () => {
+  openAddress("/account-settings");
+
+  expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
+});
+
 test.each([
   {
     address: "/telegram",
@@ -137,6 +153,11 @@ test.each([
     address: "/medications/new",
     page: "the new medication page",
     button: texts.save,
+  },
+  {
+    address: "/account-settings",
+    page: "the account settings page",
+    button: texts.logOutEverywhere,
   },
 ] as const)(
   "opens $page after a person without a token logs in from it",

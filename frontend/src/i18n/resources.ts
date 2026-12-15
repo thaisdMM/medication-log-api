@@ -62,6 +62,15 @@ export const resources = {
       unlinkQuestion:
         "Unlink Telegram? The bot stops showing your medications until you link it again.",
       confirmUnlink: "Yes, unlink",
+      accountSettings: "Account settings",
+      accountSettingsPurpose: "Log out on every device.",
+      openSettings: "Open settings",
+      logOutEverywhere: "Log out on every device",
+      logOutEverywhereInfo:
+        "You will have to log in again on each device, including this one. Your Telegram link stays; to stop it, unlink it on the Telegram page.",
+      logOutEverywhereQuestion: "Log out on every device?",
+      confirmLogOutEverywhere: "Yes, log out",
+      loggedOutEverywhere: "You were logged out on every device.",
       units: { mg: "mg", g: "g", ml: "ml", other: "other unit" },
       forms: {
         tablet: "tablet",
