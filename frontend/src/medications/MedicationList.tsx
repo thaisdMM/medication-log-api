@@ -6,7 +6,6 @@ import { Confirmation } from "../forms/Confirmation.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { ButtonPair } from "../layout/ButtonPair.tsx";
-import { SectionTitle } from "../layout/SectionTitle.tsx";
 import { PATHS } from "../paths.ts";
 import { deleteMedication, type Medication } from "./medications.ts";
 
@@ -19,6 +18,7 @@ function detailsOf(medication: Medication, t: TFunction) {
   if (medication.form !== "") {
     details.push(t(`forms.${medication.form}`));
   }
+  details.push(t(`states.${medication.state}`));
   return details.join(" · ");
 }
 
@@ -27,24 +27,24 @@ type MedicationItemProps = { medication: Medication; onDeleted: () => void };
 function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
-  const details = detailsOf(medication, t);
   const id = String(medication.id);
 
   return (
-    <li className="flex flex-col gap-1 rounded-lg border-2 border-slate-300 bg-white p-4 text-2xl text-slate-800">
-      <strong>{medication.name}</strong>
-      {details !== "" && <span>{details}</span>}
-      <span className="text-xl">{t(`states.${medication.state}`)}</span>
-      {isConfirming ? (
-        <Confirmation
-          question={t("deleteQuestion", { name: medication.name })}
-          confirmLabel={t("confirmDelete")}
-          confirm={() => deleteMedication(id)}
-          onConfirmed={onDeleted}
-          onCancel={() => setIsConfirming(false)}
-        />
-      ) : (
-        <div className="mt-2">
+    <li className="flex flex-col gap-4 p-4 text-xl text-slate-800 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1">
+        <strong className="text-2xl">{medication.name}</strong>
+        <span>{detailsOf(medication, t)}</span>
+      </div>
+      <div className="w-full max-w-68 sm:shrink-0">
+        {isConfirming ? (
+          <Confirmation
+            question={t("deleteQuestion", { name: medication.name })}
+            confirmLabel={t("confirmDelete")}
+            confirm={() => deleteMedication(id)}
+            onConfirmed={onDeleted}
+            onCancel={() => setIsConfirming(false)}
+          />
+        ) : (
           <ButtonPair>
             <ButtonLink
               to={generatePath(PATHS.editMedication, { id })}
@@ -60,8 +60,8 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
               {t("delete")}
             </Button>
           </ButtonPair>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }
@@ -74,23 +74,18 @@ export function MedicationList({ medications }: { medications: Medication[] }) {
     setListed((current) => current.filter((each) => each.id !== id));
   }
 
+  if (listed.length === 0) {
+    return <p className="text-2xl text-slate-800">{t("noMedicationsYet")}</p>;
+  }
   return (
-    <section className="flex w-full flex-col gap-4 text-left">
-      <SectionTitle>{t("yourMedications")}</SectionTitle>
-      {listed.length === 0 ? (
-        <p className="text-2xl text-slate-800">{t("noMedicationsYet")}</p>
-      ) : (
-        <ul className="flex flex-col gap-4">
-          {listed.map((medication) => (
-            <MedicationItem
-              key={medication.id}
-              medication={medication}
-              onDeleted={() => takeOff(medication.id)}
-            />
-          ))}
-        </ul>
-      )}
-      <ButtonLink to={PATHS.newMedication}>{t("addMedication")}</ButtonLink>
-    </section>
+    <ul className="divide-y-2 divide-slate-300 rounded-lg border-2 border-slate-300 bg-white">
+      {listed.map((medication) => (
+        <MedicationItem
+          key={medication.id}
+          medication={medication}
+          onDeleted={() => takeOff(medication.id)}
+        />
+      ))}
+    </ul>
   );
 }
