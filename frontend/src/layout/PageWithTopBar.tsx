@@ -16,7 +16,7 @@ export function PageWithTopBar({
   isWide = false,
 }: PageWithTopBarProps) {
   const { t } = useTranslation();
-  const width = isWide ? "max-w-2xl" : "max-w-xl";
+  const width = isWide ? "max-w-5xl" : "max-w-xl";
 
   return (
     <div className="min-h-svh bg-slate-50 wrap-anywhere">

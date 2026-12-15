@@ -5,11 +5,11 @@ import { useLoaded } from "../api/useLoaded.ts";
 import { clearToken } from "../auth/tokenStorage.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import { Button } from "../layout/Button.tsx";
-import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
 import { MedicationsSection } from "../medications/MedicationsSection.tsx";
 import { listMedications } from "../medications/medications.ts";
 import { PATHS } from "../paths.ts";
+import { TelegramCard } from "../telegram/TelegramCard.tsx";
 
 type Account = { name: string };
 
@@ -60,7 +60,6 @@ function NameNotLoaded({ tryAgain }: { tryAgain: () => void }) {
 }
 
 export function HomePage() {
-  const { t } = useTranslation();
   const account = useLoaded(loadAccount);
   const medications = useLoaded(listMedications);
   const isNameWarningShown =
@@ -83,15 +82,17 @@ export function HomePage() {
   return (
     <PageWithTopBar topBarContent={topBarContent} isWide>
       {isNameWarningShown && <NameNotLoaded tryAgain={account.tryAgain} />}
-      <ButtonLink to={PATHS.telegram} variant="secondary">
-        {t("telegram")}
-      </ButtonLink>
-      <MedicationsSection
-        medications={medications.data}
-        error={medications.error}
-        isLoading={medications.isLoading}
-        tryAgain={tryAgain}
-      />
+      <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-4">
+        <div className="md:col-start-2 md:row-start-2">
+          <TelegramCard />
+        </div>
+        <MedicationsSection
+          medications={medications.data}
+          error={medications.error}
+          isLoading={medications.isLoading}
+          tryAgain={tryAgain}
+        />
+      </div>
     </PageWithTopBar>
   );
 }

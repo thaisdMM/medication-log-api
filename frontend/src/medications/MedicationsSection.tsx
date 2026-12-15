@@ -22,16 +22,18 @@ export function MedicationsSection({
   const { t } = useTranslation();
 
   return (
-    <section className="flex w-full flex-col gap-4">
+    <section className="grid min-w-0 grid-cols-1 gap-4 md:row-span-2 md:grid-rows-subgrid">
       <SectionTitle>{t("yourMedications")}</SectionTitle>
-      <ButtonLink to={PATHS.newMedication}>{t("addMedication")}</ButtonLink>
-      {isLoading && (
-        <p role="status" className="text-2xl text-slate-800">
-          {t("loadingMedications")}
-        </p>
-      )}
-      {error !== null && <LoadError error={error} tryAgain={tryAgain} />}
-      {medications !== null && <MedicationList medications={medications} />}
+      <div className="flex flex-col gap-4">
+        <ButtonLink to={PATHS.newMedication}>{t("addMedication")}</ButtonLink>
+        {isLoading && (
+          <p role="status" className="text-2xl text-slate-800">
+            {t("loadingMedications")}
+          </p>
+        )}
+        {error !== null && <LoadError error={error} tryAgain={tryAgain} />}
+        {medications !== null && <MedicationList medications={medications} />}
+      </div>
     </section>
   );
 }

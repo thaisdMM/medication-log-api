@@ -39,6 +39,11 @@ export const resources = {
       telegram: "Telegram",
       telegramPurpose:
         "Link your Telegram to see your medications in use in a chat with the bot.",
+      telegramCardPurpose: "See your medications in use in a Telegram chat.",
+      telegramLinked: "Telegram is linked.",
+      linkTelegram: "Link Telegram",
+      manageTelegram: "Manage",
+      openTelegramPage: "Open Telegram page",
       generateLink: "Generate a link",
       generateNewLink: "Generate a new link",
       openBotLink:
