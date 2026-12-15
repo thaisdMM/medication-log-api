@@ -42,5 +42,5 @@ export function useLoaded<Data>(load: () => Promise<Data>) {
     setIsLoading(true);
   }
 
-  return { data, error, tryAgain };
+  return { data, error, isLoading, tryAgain };
 }

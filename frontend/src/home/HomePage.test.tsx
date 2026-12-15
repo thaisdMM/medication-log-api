@@ -1,9 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readToken, saveToken } from "../auth/tokenStorage.ts";
-import i18n from "../i18n/index.ts";
 import { resources } from "../i18n/resources.ts";
 import {
   type Answer,
@@ -21,19 +20,30 @@ import { HomePage } from "./HomePage.tsx";
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
 const anaAccount = { id: 7, name: "Ana" };
-const loggedInAsAna = i18n.t("loggedInAs", { name: anaAccount.name });
 const ME_URL = "https://api.test/api/users/me/";
 const LIST_URL = "https://api.test/api/medications/";
 const LOGOUT_URL = "https://api.test/api/auth/logout/";
 
-function answerAccountAndList(
-  medications: unknown[],
+function answerAccountAndListWith(
+  listAnswer: Answer,
   logoutAnswer: Answer = noContent,
 ) {
   answerByAddress(fetchMock, {
     [ME_URL]: apiAnswer(200, anaAccount),
-    [LIST_URL]: apiAnswer(200, medications),
+    [LIST_URL]: listAnswer,
     [LOGOUT_URL]: logoutAnswer,
+  });
+}
+
+function answerAccountAndList(medications: unknown[], logoutAnswer?: Answer) {
+  answerAccountAndListWith(apiAnswer(200, medications), logoutAnswer);
+}
+
+function answerWithoutTheName() {
+  answerByAddress(fetchMock, {
+    [ME_URL]: networkDown,
+    [LIST_URL]: apiAnswer(200, [dipirona]),
+    [LOGOUT_URL]: noContent,
   });
 }
 
@@ -66,6 +76,10 @@ function openHomePage() {
   );
 }
 
+function topBar() {
+  return within(screen.getByRole("banner"));
+}
+
 async function clickLogOut() {
   await userEvent.click(screen.getByRole("button", { name: texts.logOut }));
 }
@@ -84,15 +98,27 @@ afterEach(() => {
 
 test("asks the API for the account that is logged in", async () => {
   openHomePage();
-  await screen.findByText(loggedInAsAna);
+  await topBar().findByText(anaAccount.name);
 
   expect(callsTo(ME_URL)).toHaveLength(1);
 });
 
-test("shows the name of the account that is logged in", async () => {
+test("greets the person by name at the top of the page", async () => {
   openHomePage();
 
-  expect(await screen.findByText(loggedInAsAna)).toBeInTheDocument();
+  await topBar().findByText(anaAccount.name);
+
+  expect(screen.getByRole("banner")).toHaveTextContent(
+    `${texts.hello} ${anaAccount.name}`,
+  );
+});
+
+test("has the button to log out at the top of the page", () => {
+  openHomePage();
+
+  expect(
+    topBar().getByRole("button", { name: texts.logOut }),
+  ).toBeInTheDocument();
 });
 
 test("asks the API for the medications of the account", async () => {
@@ -136,29 +162,34 @@ test.each([
 
   const item = await medicationItem(name);
 
-  expect(item.getByText(label)).toBeInTheDocument();
+  expect(item.getByText(new RegExp(label))).toBeInTheDocument();
 });
 
 test.each([
   [
     "the concentration without a unit",
     { concentration_value: "2.5", concentration_unit: "", form: "" },
-    "2.5",
+    `2.5 · ${texts.states.in_use}`,
   ],
   [
     "the form without a concentration",
     { concentration_value: null, concentration_unit: "", form: "drop" },
-    "drop",
+    `${texts.forms.drop} · ${texts.states.in_use}`,
   ],
   [
     "the other unit",
     { concentration_value: "10", concentration_unit: "other", form: "" },
-    `10 ${texts.units.other}`,
+    `10 ${texts.units.other} · ${texts.states.in_use}`,
   ],
   [
     "the other form",
     { concentration_value: null, concentration_unit: "", form: "other" },
-    texts.forms.other,
+    `${texts.forms.other} · ${texts.states.in_use}`,
+  ],
+  [
+    "only the state when there is nothing else",
+    { concentration_value: null, concentration_unit: "", form: "" },
+    texts.states.in_use,
   ],
 ])("shows %s", async (_case, fields, details) => {
   answerAccountAndList([{ ...dipirona, ...fields }]);
@@ -175,6 +206,59 @@ test("says there are no medications yet when the list is empty", async () => {
   openHomePage();
 
   expect(await screen.findByText(texts.noMedicationsYet)).toBeInTheDocument();
+});
+
+test("offers to add a medication before the list", async () => {
+  openHomePage();
+
+  const list = await screen.findByRole("list");
+
+  expect(
+    screen
+      .getByRole("link", { name: texts.addMedication })
+      .compareDocumentPosition(list),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test.each([
+  ["are loading", neverAnswers],
+  ["cannot be loaded", networkDown],
+])(
+  "offers to add a medication when the medications %s",
+  async (_case, answer) => {
+    answerAccountAndListWith(answer);
+
+    openHomePage();
+    await topBar().findByText(anaAccount.name);
+
+    expect(
+      screen.getByRole("link", { name: texts.addMedication }),
+    ).toBeInTheDocument();
+  },
+);
+
+test("says the medications are loading", () => {
+  answerAccountAndListWith(neverAnswers);
+
+  openHomePage();
+
+  expect(screen.getByText(texts.loadingMedications)).toBeInTheDocument();
+});
+
+test("stops saying the medications are loading when they arrive", async () => {
+  openHomePage();
+  await screen.findByText(dipirona.name);
+
+  expect(screen.queryByText(texts.loadingMedications)).not.toBeInTheDocument();
+});
+
+test("stops saying the medications are loading when they cannot be loaded", async () => {
+  answerAccountAndListWith(networkDown);
+
+  openHomePage();
+  await screen.findByRole("alert");
+
+  expect(screen.queryByText(texts.loadingMedications)).not.toBeInTheDocument();
 });
 
 test("opens the new medication page from the home page", async () => {
@@ -195,62 +279,176 @@ test("opens the Telegram page from the home page", async () => {
   expect(screen.getByText("The Telegram page")).toBeInTheDocument();
 });
 
-test("loads the name again when the person tries again", async () => {
-  fetchMock.mockImplementationOnce(networkDown);
-  openHomePage();
-
-  await userEvent.click(
-    await screen.findByRole("button", { name: texts.tryAgain }),
-  );
-
-  expect(await screen.findByText(loggedInAsAna)).toBeInTheDocument();
-});
-
-test("goes back to the login when the API refuses the token", async () => {
-  fetchMock.mockImplementation(apiAnswer(401, { detail: "Invalid token." }));
+test("shows the medications when the name cannot be loaded", async () => {
+  answerWithoutTheName();
 
   openHomePage();
 
-  expect(await screen.findByText("The login page")).toBeInTheDocument();
+  expect(await screen.findByText(dipirona.name)).toBeInTheDocument();
 });
 
-test("shows a message to try again when the name cannot be loaded", async () => {
-  answerByAddress(fetchMock, {
-    [ME_URL]: networkDown,
-    [LIST_URL]: apiAnswer(200, []),
-  });
+test("says the name could not be loaded when only the name fails", async () => {
+  answerWithoutTheName();
 
   openHomePage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    texts.unexpectedError,
+    texts.nameNotLoaded,
   );
 });
 
-test("shows a message to try again when the medications cannot be loaded", async () => {
-  answerByAddress(fetchMock, {
-    [ME_URL]: apiAnswer(200, anaAccount),
-    [LIST_URL]: networkDown,
-  });
+test("loads the name again when the person tries again after only the name failed", async () => {
+  answerWithoutTheName();
+  openHomePage();
+  await screen.findByRole("alert");
+  answerAccountAndList([dipirona]);
+
+  await userEvent.click(screen.getByRole("button", { name: texts.tryAgain }));
+
+  expect(await topBar().findByText(anaAccount.name)).toBeInTheDocument();
+});
+
+test("does not ask for the medications again when only the name is tried again", async () => {
+  answerWithoutTheName();
+  openHomePage();
+  await screen.findByText(dipirona.name);
+  await screen.findByRole("alert");
+  answerAccountAndList([dipirona]);
+
+  await userEvent.click(screen.getByRole("button", { name: texts.tryAgain }));
+  await topBar().findByText(anaAccount.name);
+
+  expect(callsTo(LIST_URL)).toHaveLength(1);
+});
+
+test("shows only the error of the medications when the name fails too", async () => {
+  fetchMock.mockImplementation(networkDown);
 
   openHomePage();
+  await screen.findByText(texts.unexpectedError);
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    texts.unexpectedError,
-  );
+  expect(screen.queryByText(texts.nameNotLoaded)).not.toBeInTheDocument();
 });
 
-test("shows the message the API sends when the name cannot be loaded", async () => {
+test("says the name could not be loaded even when the API sends its own message", async () => {
   answerByAddress(fetchMock, {
     [ME_URL]: apiAnswer(500, { detail: "A server error occurred." }),
-    [LIST_URL]: apiAnswer(200, []),
+    [LIST_URL]: apiAnswer(200, [dipirona]),
   });
 
   openHomePage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "A server error occurred.",
+    texts.nameNotLoaded,
   );
+});
+
+test("waits for the medications before saying the name could not be loaded", async () => {
+  let failName = () => {};
+  answerByAddress(fetchMock, {
+    [ME_URL]: () =>
+      new Promise((_resolve, reject) => {
+        failName = () => reject(new TypeError("Failed to fetch"));
+      }),
+    [LIST_URL]: neverAnswers,
+  });
+  openHomePage();
+
+  await act(async () => failName());
+
+  expect(screen.queryByText(texts.nameNotLoaded)).not.toBeInTheDocument();
+});
+
+test("leaves the greeting out when the name cannot be loaded", async () => {
+  answerWithoutTheName();
+
+  openHomePage();
+  await screen.findByText(dipirona.name);
+
+  expect(screen.queryByText(new RegExp(texts.hello))).not.toBeInTheDocument();
+});
+
+test("logs out when the name cannot be loaded", async () => {
+  answerWithoutTheName();
+  openHomePage();
+  await screen.findByText(dipirona.name);
+
+  await clickLogOut();
+
+  expect(screen.getByText("The login page")).toBeInTheDocument();
+});
+
+test.each([
+  ["name", ME_URL, LIST_URL],
+  ["medications", LIST_URL, ME_URL],
+])(
+  "goes to the login when the API refuses the token on loading the %s",
+  async (_piece, refusedUrl, waitingUrl) => {
+    answerByAddress(fetchMock, {
+      [refusedUrl]: apiAnswer(401, { detail: "Invalid token." }),
+      [waitingUrl]: neverAnswers,
+    });
+
+    openHomePage();
+
+    expect(await screen.findByText("The login page")).toBeInTheDocument();
+  },
+);
+
+test.each([
+  [
+    "a message to try again",
+    "cannot be reached",
+    networkDown,
+    texts.unexpectedError,
+  ],
+  [
+    "the message the API sends",
+    "fails to list the medications",
+    apiAnswer(500, { detail: "A server error occurred." }),
+    "A server error occurred.",
+  ],
+])("shows %s when the API %s", async (_message, _case, answer, message) => {
+  answerAccountAndListWith(answer);
+
+  openHomePage();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+});
+
+test("loads the medications again when the person tries again", async () => {
+  answerAccountAndListWith(networkDown);
+  openHomePage();
+  await screen.findByRole("alert");
+  answerAccountAndList([dipirona]);
+
+  await userEvent.click(screen.getByRole("button", { name: texts.tryAgain }));
+
+  expect(await screen.findByText(dipirona.name)).toBeInTheDocument();
+});
+
+test("greets the person after trying again when the name had failed too", async () => {
+  fetchMock.mockImplementation(networkDown);
+  openHomePage();
+  await screen.findByRole("alert");
+  answerAccountAndList([dipirona]);
+
+  await userEvent.click(screen.getByRole("button", { name: texts.tryAgain }));
+
+  expect(await topBar().findByText(anaAccount.name)).toBeInTheDocument();
+});
+
+test("does not ask for the name again when only the medications had failed", async () => {
+  answerAccountAndListWith(networkDown);
+  openHomePage();
+  await screen.findByRole("alert");
+  await topBar().findByText(anaAccount.name);
+  answerAccountAndList([dipirona]);
+
+  await userEvent.click(screen.getByRole("button", { name: texts.tryAgain }));
+  await screen.findByText(dipirona.name);
+
+  expect(callsTo(ME_URL)).toHaveLength(1);
 });
 
 test("tells the API to end the session on logging out", async () => {

@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { apiRequest } from "../api/client.ts";
-import { LoadError } from "../api/LoadError.tsx";
 import { useLoaded } from "../api/useLoaded.ts";
 import { clearToken } from "../auth/tokenStorage.ts";
+import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
-import { Page } from "../layout/Page.tsx";
-import { MedicationList } from "../medications/MedicationList.tsx";
+import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
+import { MedicationsSection } from "../medications/MedicationsSection.tsx";
 import { listMedications } from "../medications/medications.ts";
 import { PATHS } from "../paths.ts";
 
@@ -17,18 +17,19 @@ async function loadAccount() {
   return (await apiRequest("/api/users/me/")) as Account;
 }
 
-async function loadHome() {
-  const [account, medications] = await Promise.all([
-    loadAccount(),
-    listMedications(),
-  ]);
-  return { name: account.name, medications };
+function Greeting({ name }: { name: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <p className="grow basis-32 text-2xl text-slate-800 sm:basis-auto">
+      {t("hello")} <strong>{name}</strong>
+    </p>
+  );
 }
 
-export function HomePage() {
+function LogOutButton() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data, error, tryAgain } = useLoaded(loadHome);
 
   function logOut() {
     apiRequest("/api/auth/logout/", { method: "POST" }).catch(() => undefined);
@@ -37,20 +38,60 @@ export function HomePage() {
   }
 
   return (
-    <Page isTextCentred>
-      {error !== null && <LoadError error={error} tryAgain={tryAgain} />}
-      {data !== null && (
-        <p className="text-2xl text-slate-800">
-          {t("loggedInAs", { name: data.name })}
-        </p>
-      )}
+    <div className="shrink-0">
+      <Button type="button" variant="secondary" onClick={logOut}>
+        {t("logOut")}
+      </Button>
+    </div>
+  );
+}
+
+function NameNotLoaded({ tryAgain }: { tryAgain: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <ErrorMessages messages={[t("nameNotLoaded")]} />
+      <Button type="button" variant="secondary" onClick={tryAgain}>
+        {t("tryAgain")}
+      </Button>
+    </div>
+  );
+}
+
+export function HomePage() {
+  const { t } = useTranslation();
+  const account = useLoaded(loadAccount);
+  const medications = useLoaded(listMedications);
+  const isNameWarningShown =
+    account.error !== null && medications.data !== null;
+
+  function tryAgain() {
+    medications.tryAgain();
+    if (account.error !== null) {
+      account.tryAgain();
+    }
+  }
+
+  const topBarContent = (
+    <div className="flex w-full flex-wrap items-center justify-end gap-x-6 gap-y-3 sm:w-auto sm:flex-nowrap">
+      {account.data !== null && <Greeting name={account.data.name} />}
+      <LogOutButton />
+    </div>
+  );
+
+  return (
+    <PageWithTopBar topBarContent={topBarContent} isWide>
+      {isNameWarningShown && <NameNotLoaded tryAgain={account.tryAgain} />}
       <ButtonLink to={PATHS.telegram} variant="secondary">
         {t("telegram")}
       </ButtonLink>
-      <Button type="button" onClick={logOut}>
-        {t("logOut")}
-      </Button>
-      {data !== null && <MedicationList medications={data.medications} />}
-    </Page>
+      <MedicationsSection
+        medications={medications.data}
+        error={medications.error}
+        isLoading={medications.isLoading}
+        tryAgain={tryAgain}
+      />
+    </PageWithTopBar>
   );
 }

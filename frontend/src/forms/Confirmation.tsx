@@ -47,7 +47,7 @@ export function Confirmation({
   }
 
   return (
-    <div className="mt-2 flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <p>{question}</p>
       <ErrorMessages messages={errors} />
       <ButtonPair>
