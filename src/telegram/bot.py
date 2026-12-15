@@ -9,36 +9,47 @@ from telegram.models import LINK_CODE_LIFETIME, TelegramLink, TelegramLinkCode
 from users.models import User
 
 LINK_CODE_MINUTES = LINK_CODE_LIFETIME // timedelta(minutes=1)
+WEB_APP_ADDRESS = "https://medication-log-web.thaisdmm.workers.dev"
+HOME_PAGE = f"{WEB_APP_ADDRESS}/"
+TELEGRAM_PAGE = f"{WEB_APP_ADDRESS}/telegram"
 LINKED_REPLY = "Your account is linked. Send /list to see your medications in use."
 INVALID_LINK_REPLY = (
-    "This link is not valid. Ask for a new link and open it within "
-    f"{LINK_CODE_MINUTES} minutes."
+    "This link is not valid.\n"
+    "\n"
+    "Generate a new link on the Telegram page and open it within "
+    f"{LINK_CODE_MINUTES} minutes: {TELEGRAM_PAGE}\n"
+    "\n"
+    "If this chat is already linked, send /list."
 )
 NOT_LINKED_REPLY = (
     "This chat is not linked to an account.\n"
     "\n"
     "Link it\n"
-    "- Ask the API for a link: POST /api/telegram/link/\n"
-    f"- Open the link within {LINK_CODE_MINUTES} minutes."
+    f"- Open the Telegram page: {TELEGRAM_PAGE}\n"
+    "- If the page says Telegram is linked, tap Unlink first.\n"
+    f"- Tap Generate a link and open the link within {LINK_CODE_MINUTES} minutes."
 )
 HELP_REPLY = (
-    "This bot shows the medications in use in your Medication Log API account.\n"
+    "This bot shows the medications in use in your Medication Log account.\n"
     "\n"
     "/list\n"
     "- Shows your medications in use, with concentration and form.\n"
-    "- Note: suspended medications do not appear. Change their state in the API.\n"
+    "- Note: suspended medications do not appear. Change their state on your "
+    f"medications page: {HOME_PAGE}\n"
     "\n"
     "Unlink this chat\n"
-    "- Delete the link in the API: DELETE /api/telegram/link/"
+    f"- Tap Unlink on the Telegram page: {TELEGRAM_PAGE}"
 )
 EMPTY_LIST_REPLY = (
     "You have no medications in use.\n"
     "\n"
-    "- Add a medication in the API: POST /api/medications/\n"
-    "- Suspended medications do not appear. Change their state in the API."
+    f"- Add a medication on your medications page: {HOME_PAGE}\n"
+    "- Suspended medications do not appear. Change their state on that page."
 )
 LIST_TITLE = "Your medications in use:"
-LIST_CUT_LINE = "- ...and {count} more. See the full list in the API."
+LIST_CUT_LINE = (
+    "- ...and {count} more. See the full list on your medications page: " + HOME_PAGE
+)
 OTHER_UNIT = "other unit"
 OTHER_FORM = "other form"
 MESSAGE_LIMIT = 4096

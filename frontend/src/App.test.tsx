@@ -1,10 +1,16 @@
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App.tsx";
 import { saveToken } from "./auth/tokenStorage.ts";
 import { resources } from "./i18n/resources.ts";
-import { answerByAddress, apiAnswer, dipirona } from "./test-utils.ts";
+import {
+  type Answer,
+  answerByAddress,
+  apiAnswer,
+  dipirona,
+} from "./test-utils.ts";
 
 const texts = resources.en.translation;
 
@@ -16,18 +22,47 @@ function openAddress(address: string) {
   );
 }
 
-beforeEach(() => {
-  const fetchMock = vi.fn<typeof fetch>();
+const fetchMock = vi.fn<typeof fetch>();
+
+function answerApi(changed: Record<string, Answer> = {}) {
   answerByAddress(fetchMock, {
     "https://api.test/api/users/me/": apiAnswer(200, { id: 7, name: "Ana" }),
     "https://api.test/api/medications/": apiAnswer(200, []),
     "https://api.test/api/medications/1/": apiAnswer(200, dipirona),
     "https://api.test/api/telegram/link/": apiAnswer(404, {}),
+    "https://api.test/api/auth/login/": apiAnswer(200, {
+      token: "abc123",
+      expiry: "2026-12-07T22:00:00Z",
+    }),
+    ...changed,
   });
+}
+
+function refusedOnceThen(answer: Answer): Answer {
+  let isRefused = false;
+  return () => {
+    if (isRefused) {
+      return answer();
+    }
+    isRefused = true;
+    return apiAnswer(401, { detail: "Invalid token." })();
+  };
+}
+
+async function logIn() {
+  const user = userEvent.setup();
+  await user.type(await screen.findByLabelText(texts.email), "ana@example.com");
+  await user.type(screen.getByLabelText(texts.password), "secret-words");
+  await user.click(screen.getByRole("button", { name: texts.logIn }));
+}
+
+beforeEach(() => {
+  answerApi();
   vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
+  fetchMock.mockReset();
   vi.unstubAllGlobals();
   sessionStorage.clear();
 });
@@ -90,6 +125,61 @@ test("sends a person without a token from the Telegram page to the login", () =>
   openAddress("/telegram");
 
   expect(screen.getByRole("button", { name: texts.logIn })).toBeInTheDocument();
+});
+
+test.each([
+  {
+    address: "/telegram",
+    page: "the Telegram page",
+    button: texts.generateLink,
+  },
+  {
+    address: "/medications/new",
+    page: "the new medication page",
+    button: texts.save,
+  },
+] as const)(
+  "opens $page after a person without a token logs in from it",
+  async ({ address, button }) => {
+    openAddress(address);
+
+    await logIn();
+
+    expect(
+      await screen.findByRole("button", { name: button }),
+    ).toBeInTheDocument();
+  },
+);
+
+test("opens the page again after logging in when the API refused the token on loading it", async () => {
+  saveToken("old-token");
+  answerApi({
+    "https://api.test/api/telegram/link/": refusedOnceThen(apiAnswer(404, {})),
+  });
+  openAddress("/telegram");
+
+  await logIn();
+
+  expect(
+    await screen.findByRole("button", { name: texts.generateLink }),
+  ).toBeInTheDocument();
+});
+
+test("opens the page again after logging in when the API refused the token on saving", async () => {
+  saveToken("old-token");
+  answerApi({
+    "https://api.test/api/medications/": refusedOnceThen(apiAnswer(200, [])),
+  });
+  openAddress("/medications/new");
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText(texts.name), "Dipirona");
+  await user.click(screen.getByRole("button", { name: texts.save }));
+
+  await logIn();
+
+  expect(
+    await screen.findByRole("button", { name: texts.save }),
+  ).toBeInTheDocument();
 });
 
 test("opens the sign-up page at its address", () => {
