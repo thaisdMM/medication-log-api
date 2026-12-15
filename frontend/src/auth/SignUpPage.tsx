@@ -17,7 +17,7 @@ import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
 
 const SHOWN_FIELDS = ["name", "email", "password"];
-const ACCOUNT_CREATED: LoginState = { accountCreated: true };
+const ACCOUNT_CREATED: LoginState = { notice: "accountCreated" };
 
 export function SignUpPage() {
   const { t } = useTranslation();
