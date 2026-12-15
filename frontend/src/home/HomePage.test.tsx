@@ -23,20 +23,34 @@ const anaAccount = { id: 7, name: "Ana" };
 const ME_URL = "https://api.test/api/users/me/";
 const LIST_URL = "https://api.test/api/medications/";
 const LOGOUT_URL = "https://api.test/api/auth/logout/";
+const LINK_URL = "https://api.test/api/telegram/link/";
+const notLinked = apiAnswer(404, { detail: "No Telegram link." });
+const linked = apiAnswer(200, { linked_at: "2026-12-15T10:00:00Z" });
+const IGNORE_HIDDEN_CONTENTS = '[aria-hidden="true"] *';
+
+type OtherAnswers = { logout?: Answer; link?: Answer };
 
 function answerAccountAndListWith(
   listAnswer: Answer,
-  logoutAnswer: Answer = noContent,
+  { logout = noContent, link = notLinked }: OtherAnswers = {},
 ) {
   answerByAddress(fetchMock, {
     [ME_URL]: apiAnswer(200, anaAccount),
     [LIST_URL]: listAnswer,
-    [LOGOUT_URL]: logoutAnswer,
+    [LOGOUT_URL]: logout,
+    [LINK_URL]: link,
   });
 }
 
-function answerAccountAndList(medications: unknown[], logoutAnswer?: Answer) {
-  answerAccountAndListWith(apiAnswer(200, medications), logoutAnswer);
+function answerAccountAndList(
+  medications: unknown[],
+  otherAnswers?: OtherAnswers,
+) {
+  answerAccountAndListWith(apiAnswer(200, medications), otherAnswers);
+}
+
+function answerTelegramWith(link: Answer) {
+  answerAccountAndList([dipirona], { link });
 }
 
 function answerWithoutTheName() {
@@ -44,6 +58,7 @@ function answerWithoutTheName() {
     [ME_URL]: networkDown,
     [LIST_URL]: apiAnswer(200, [dipirona]),
     [LOGOUT_URL]: noContent,
+    [LINK_URL]: notLinked,
   });
 }
 
@@ -55,11 +70,11 @@ const logoutAnswers = [
   { answer: "answers", setUp: () => undefined },
   {
     answer: "cannot be reached",
-    setUp: () => answerAccountAndList([], networkDown),
+    setUp: () => answerAccountAndList([], { logout: networkDown }),
   },
   {
     answer: "does not answer",
-    setUp: () => answerAccountAndList([], neverAnswers),
+    setUp: () => answerAccountAndList([], { logout: neverAnswers }),
   },
 ];
 
@@ -78,6 +93,14 @@ function openHomePage() {
 
 function topBar() {
   return within(screen.getByRole("banner"));
+}
+
+function telegramCard() {
+  return within(screen.getByRole("region", { name: texts.telegram }));
+}
+
+function shownInCard(text: string) {
+  return telegramCard().queryByText(text, { ignore: IGNORE_HIDDEN_CONTENTS });
 }
 
 async function clickLogOut() {
@@ -271,13 +294,111 @@ test("opens the new medication page from the home page", async () => {
   expect(screen.getByText("The new medication")).toBeInTheDocument();
 });
 
-test("opens the Telegram page from the home page", async () => {
+test("asks the API whether Telegram is linked", async () => {
+  openHomePage();
+  await telegramCard().findByRole("link", { name: texts.linkTelegram });
+
+  expect(callsTo(LINK_URL)).toHaveLength(1);
+});
+
+test("says Telegram is linked when it is", async () => {
+  answerTelegramWith(linked);
+  openHomePage();
+  await telegramCard().findByRole("link", { name: texts.manageTelegram });
+
+  expect(shownInCard(texts.telegramLinked)).toBeInTheDocument();
+});
+
+test("leaves the explanation out when Telegram is linked", async () => {
+  answerTelegramWith(linked);
+  openHomePage();
+  await telegramCard().findByRole("link", { name: texts.manageTelegram });
+
+  expect(shownInCard(texts.telegramCardPurpose)).not.toBeInTheDocument();
+});
+
+const telegramUnknown = [
+  ["is still being asked", neverAnswers],
+  ["cannot be reached", networkDown],
+  ["fails", apiAnswer(500, { detail: "A server error occurred." })],
+] as const;
+
+test.each([...telegramUnknown, ["is missing", notLinked] as const])(
+  "explains Telegram when the link %s",
+  async (_case, answer) => {
+    answerTelegramWith(answer);
+    openHomePage();
+    await screen.findByText(dipirona.name);
+
+    expect(shownInCard(texts.telegramCardPurpose)).toBeInTheDocument();
+  },
+);
+
+test.each(telegramUnknown)(
+  "offers only to open the Telegram page when the link %s",
+  async (_case, answer) => {
+    answerTelegramWith(answer);
+    openHomePage();
+    await screen.findByText(dipirona.name);
+
+    expect(
+      telegramCard()
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual([texts.openTelegramPage]);
+  },
+);
+
+test("shows no error for Telegram when the link cannot be loaded", async () => {
+  answerTelegramWith(networkDown);
+  openHomePage();
+  await screen.findByText(dipirona.name);
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("shows the Telegram card before the API answers", () => {
+  answerAccountAndListWith(neverAnswers, { link: neverAnswers });
+
   openHomePage();
 
-  await userEvent.click(screen.getByRole("link", { name: texts.telegram }));
-
-  expect(screen.getByText("The Telegram page")).toBeInTheDocument();
+  expect(
+    telegramCard().getByRole("link", { name: texts.openTelegramPage }),
+  ).toBeInTheDocument();
 });
+
+test("puts the Telegram card before the medications", async () => {
+  openHomePage();
+
+  const title = await screen.findByRole("heading", {
+    name: texts.yourMedications,
+  });
+
+  expect(
+    screen
+      .getByRole("region", { name: texts.telegram })
+      .compareDocumentPosition(title),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test.each([
+  ["not linked", notLinked, texts.linkTelegram],
+  ["linked", linked, texts.manageTelegram],
+  ["unknown", networkDown, texts.openTelegramPage],
+])(
+  "opens the Telegram page from the card when Telegram is %s",
+  async (_case, answer, linkName) => {
+    answerTelegramWith(answer);
+    openHomePage();
+    await screen.findByText(dipirona.name);
+
+    await userEvent.click(
+      await telegramCard().findByRole("link", { name: linkName }),
+    );
+
+    expect(screen.getByText("The Telegram page")).toBeInTheDocument();
+  },
+);
 
 test("shows the medications when the name cannot be loaded", async () => {
   answerWithoutTheName();
@@ -334,6 +455,7 @@ test("says the name could not be loaded even when the API sends its own message"
   answerByAddress(fetchMock, {
     [ME_URL]: apiAnswer(500, { detail: "A server error occurred." }),
     [LIST_URL]: apiAnswer(200, [dipirona]),
+    [LINK_URL]: notLinked,
   });
 
   openHomePage();
@@ -351,6 +473,7 @@ test("waits for the medications before saying the name could not be loaded", asy
         failName = () => reject(new TypeError("Failed to fetch"));
       }),
     [LIST_URL]: neverAnswers,
+    [LINK_URL]: neverAnswers,
   });
   openHomePage();
 
@@ -379,14 +502,17 @@ test("logs out when the name cannot be loaded", async () => {
 });
 
 test.each([
-  ["name", ME_URL, LIST_URL],
-  ["medications", LIST_URL, ME_URL],
+  ["name", ME_URL],
+  ["medications", LIST_URL],
+  ["Telegram link", LINK_URL],
 ])(
   "goes to the login when the API refuses the token on loading the %s",
-  async (_piece, refusedUrl, waitingUrl) => {
+  async (_piece, refusedUrl) => {
     answerByAddress(fetchMock, {
+      [ME_URL]: neverAnswers,
+      [LIST_URL]: neverAnswers,
+      [LINK_URL]: neverAnswers,
       [refusedUrl]: apiAnswer(401, { detail: "Invalid token." }),
-      [waitingUrl]: neverAnswers,
     });
 
     openHomePage();
