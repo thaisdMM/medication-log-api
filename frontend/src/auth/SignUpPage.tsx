@@ -12,12 +12,12 @@ import { Button } from "../layout/Button.tsx";
 import { Page } from "../layout/Page.tsx";
 import { PATHS } from "../paths.ts";
 import { createAccount } from "./createAccount.ts";
-import type { LoginNotice } from "./LoginPage.tsx";
+import type { LoginState } from "./LoginPage.tsx";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
 
 const SHOWN_FIELDS = ["name", "email", "password"];
-const ACCOUNT_CREATED: LoginNotice = { accountCreated: true };
+const ACCOUNT_CREATED: LoginState = { accountCreated: true };
 
 export function SignUpPage() {
   const { t } = useTranslation();

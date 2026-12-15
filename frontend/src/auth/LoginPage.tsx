@@ -14,25 +14,26 @@ import { PATHS } from "../paths.ts";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
 
-export type LoginNotice = { accountCreated: boolean } | null;
+export type LoginState = { accountCreated?: boolean; returnTo?: string } | null;
 
 const SHOWN_FIELDS = ["email", "password"];
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const notice = useLocation().state as LoginNotice;
+  const state = useLocation().state as LoginState;
   const [isNoticeShown, setIsNoticeShown] = useState(
-    notice?.accountCreated === true,
+    state?.accountCreated === true,
   );
+  const [returnTo] = useState(state?.returnTo ?? PATHS.home);
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    if (notice !== null) {
+    if (state !== null) {
       navigate(PATHS.login, { replace: true });
     }
-  }, [notice, navigate]);
+  }, [state, navigate]);
 
   if (readToken() !== null) {
     return <Navigate to={PATHS.home} replace />;
@@ -49,7 +50,7 @@ export function LoginPage() {
         email: String(form.get("email")),
         password: String(form.get("password")),
       });
-      navigate(PATHS.home, { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (error) {
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
       setSending(false);
