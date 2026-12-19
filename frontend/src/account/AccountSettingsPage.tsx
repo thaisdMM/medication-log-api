@@ -10,6 +10,7 @@ import { Card } from "../layout/Card.tsx";
 import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
 import { PATHS } from "../paths.ts";
 import { logOutEverywhere } from "./account.ts";
+import { DeleteAccount } from "./DeleteAccount.tsx";
 
 const LOGGED_OUT_EVERYWHERE: LoginState = { notice: "loggedOutEverywhere" };
 
@@ -53,13 +54,21 @@ function LogOutEverywhere() {
 
 export function AccountSettingsPage() {
   const { t } = useTranslation();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   return (
     <PageWithTopBar title={t("accountSettings")}>
       <LogOutEverywhere />
-      <ButtonLink to={PATHS.home} variant="secondary">
-        {t("backToMedications")}
-      </ButtonLink>
+      <DeleteAccount isDeleting={isDeleting} setIsDeleting={setIsDeleting} />
+      {isDeleting ? (
+        <Button type="button" variant="secondary" disabled>
+          {t("backToMedications")}
+        </Button>
+      ) : (
+        <ButtonLink to={PATHS.home} variant="secondary">
+          {t("backToMedications")}
+        </ButtonLink>
+      )}
     </PageWithTopBar>
   );
 }

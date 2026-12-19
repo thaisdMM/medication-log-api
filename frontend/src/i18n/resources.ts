@@ -63,7 +63,7 @@ export const resources = {
         "Unlink Telegram? The bot stops showing your medications until you link it again.",
       confirmUnlink: "Yes, unlink",
       accountSettings: "Account settings",
-      accountSettingsPurpose: "Log out on every device.",
+      accountSettingsPurpose: "Log out on every device or delete your account.",
       openSettings: "Open settings",
       logOutEverywhere: "Log out on every device",
       logOutEverywhereInfo:
@@ -71,6 +71,14 @@ export const resources = {
       logOutEverywhereQuestion: "Log out on every device?",
       confirmLogOutEverywhere: "Yes, log out",
       loggedOutEverywhere: "You were logged out on every device.",
+      deleteAccount: "Delete account",
+      deleteAccountInfo:
+        "Deletes your account, your medications and your Telegram link. This cannot be undone.",
+      deleteAccountQuestion:
+        "Delete your account? Enter your password to confirm.",
+      accountDeleted: "Your account was deleted.",
+      deletionNotConfirmed:
+        "The server did not answer. Your account may already be deleted. Try again: if the login page opens, log in to check.",
       units: { mg: "mg", g: "g", ml: "ml", other: "other unit" },
       forms: {
         tablet: "tablet",
