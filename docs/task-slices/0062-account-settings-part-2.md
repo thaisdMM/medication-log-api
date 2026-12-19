@@ -72,6 +72,8 @@ On a computer and on a phone:
 - No password, a wrong one, and the internet turned off: each showed its
   message
 - The right password: the page said that the account was deleted
+- After that, the Telegram chat was no longer linked: `/list` and `/help` no
+  longer worked
 
 **Carried into later tasks:**
 
