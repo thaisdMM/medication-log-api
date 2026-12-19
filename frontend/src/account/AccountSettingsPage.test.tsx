@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LoginPage } from "../auth/LoginPage.tsx";
 import { readToken, saveToken } from "../auth/tokenStorage.ts";
@@ -10,21 +10,40 @@ import {
   answerByAddress,
   apiAnswer,
   networkDown,
+  neverAnswers,
   noContent,
+  sentRequest,
 } from "../test-utils.ts";
 import { AccountSettingsPage } from "./AccountSettingsPage.tsx";
 
 const texts = resources.en.translation;
 const fetchMock = vi.fn<typeof fetch>();
 const LOGOUT_ALL_URL = "https://api.test/api/auth/logoutall/";
+const DELETE_ACCOUNT_URL = "https://api.test/api/users/me/delete/";
+const WRONG_PASSWORD_MESSAGE = "The password is incorrect.";
 
 function answerLogOutEverywhereWith(answer: Answer) {
   answerByAddress(fetchMock, { [LOGOUT_ALL_URL]: answer });
 }
 
+function answerDeleteAccountWith(answer: Answer) {
+  answerByAddress(fetchMock, { [DELETE_ACCOUNT_URL]: answer });
+}
+
+function BrowserBack() {
+  const navigate = useNavigate();
+
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      Browser back
+    </button>
+  );
+}
+
 function openAccountSettings() {
   render(
-    <MemoryRouter initialEntries={["/account-settings"]}>
+    <MemoryRouter initialEntries={["/", "/account-settings"]}>
+      <BrowserBack />
       <Routes>
         <Route path="/account-settings" element={<AccountSettingsPage />} />
         <Route path="/" element={<p>The home page</p>} />
@@ -42,6 +61,39 @@ async function confirmLogOutEverywhere() {
   openAccountSettings();
   await click(texts.logOutEverywhere);
   await click(texts.confirmLogOutEverywhere);
+}
+
+async function fillInPasswordToDeleteAccount(password = "secret-words") {
+  openAccountSettings();
+  await click(texts.deleteAccount);
+  const field = screen.getByLabelText(texts.password);
+  if (password !== "") {
+    await userEvent.type(field, password);
+  }
+}
+
+async function confirmDeleteAccount(password?: string) {
+  await fillInPasswordToDeleteAccount(password);
+  await click(texts.confirmDelete);
+}
+
+async function leavePageBeforeDeletionAnswers() {
+  let answerDeletion: (response: Response) => void = () => undefined;
+  answerDeleteAccountWith(
+    () =>
+      new Promise((resolve) => {
+        answerDeletion = resolve;
+      }),
+  );
+  await confirmDeleteAccount();
+  await click("Browser back");
+  return () => answerDeletion(new Response(null, { status: 204 }));
+}
+
+async function logInToAnotherAccountBeforeDeletionAnswers() {
+  const finishDeletion = await leavePageBeforeDeletionAnswers();
+  saveToken("token-of-another-account");
+  return finishDeletion;
 }
 
 beforeEach(() => {
@@ -179,4 +231,226 @@ test("goes to the login when the API refuses the token", async () => {
   expect(
     await screen.findByRole("button", { name: texts.logIn }),
   ).toBeInTheDocument();
+});
+
+test("explains what deleting the account removes", () => {
+  openAccountSettings();
+
+  expect(screen.getByText(texts.deleteAccountInfo)).toBeInTheDocument();
+});
+
+test("asks for the password before deleting the account", async () => {
+  openAccountSettings();
+
+  await click(texts.deleteAccount);
+
+  expect(screen.getByText(texts.deleteAccountQuestion)).toBeInTheDocument();
+  expect(screen.getByLabelText(texts.password)).toBeInTheDocument();
+});
+
+test("deletes nothing before the person confirms", async () => {
+  openAccountSettings();
+
+  await click(texts.deleteAccount);
+
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("does not delete the account with the second click of a double click", async () => {
+  await fillInPasswordToDeleteAccount();
+
+  fireEvent.click(screen.getByRole("button", { name: texts.confirmDelete }), {
+    detail: 2,
+  });
+
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("closes the password form when the person cancels", async () => {
+  openAccountSettings();
+  await click(texts.deleteAccount);
+
+  await click(texts.cancel);
+
+  expect(screen.queryByLabelText(texts.password)).not.toBeInTheDocument();
+});
+
+test("sends the password to the API when the person confirms the deletion", async () => {
+  answerDeleteAccountWith(noContent);
+
+  await confirmDeleteAccount();
+
+  expect(sentRequest(fetchMock, 0)).toEqual({
+    url: DELETE_ACCOUNT_URL,
+    method: "POST",
+    body: { password: "secret-words" },
+  });
+});
+
+test("forgets the token of this tab after deleting the account", async () => {
+  answerDeleteAccountWith(noContent);
+
+  await confirmDeleteAccount();
+  await screen.findByRole("button", { name: texts.logIn });
+
+  expect(readToken()).toBeNull();
+});
+
+test("tells on the login that the account was deleted", async () => {
+  answerDeleteAccountWith(noContent);
+
+  await confirmDeleteAccount();
+
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    texts.accountDeleted,
+  );
+});
+
+test.each([
+  ["wrong", "other-words", WRONG_PASSWORD_MESSAGE],
+  ["empty", "", "This field may not be blank."],
+])(
+  "shows the message of the API under the password when it is %s",
+  async (_case, password, message) => {
+    answerDeleteAccountWith(apiAnswer(400, { password: [message] }));
+
+    await confirmDeleteAccount(password);
+    await screen.findByText(message);
+
+    expect(screen.getByLabelText(texts.password)).toHaveAccessibleDescription(
+      message,
+    );
+  },
+);
+
+test("keeps the token when the password is wrong", async () => {
+  answerDeleteAccountWith(
+    apiAnswer(400, { password: [WRONG_PASSWORD_MESSAGE] }),
+  );
+
+  await confirmDeleteAccount();
+  await screen.findByText(WRONG_PASSWORD_MESSAGE);
+
+  expect(readToken()).toBe("abc123");
+});
+
+test("says the account may already be deleted when no answer comes", async () => {
+  answerDeleteAccountWith(networkDown);
+
+  await confirmDeleteAccount();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    texts.deletionNotConfirmed,
+  );
+});
+
+test.each([
+  [
+    "the message the API sends",
+    "the API fails to delete the account",
+    apiAnswer(500, { detail: "A server error occurred." }),
+    "A server error occurred.",
+  ],
+  [
+    "the general message",
+    "the failure comes without a message",
+    () => Promise.resolve(new Response("Bad Gateway", { status: 502 })),
+    texts.unexpectedError,
+  ],
+])("shows %s when %s", async (_message, _case, answer, message) => {
+  answerDeleteAccountWith(answer);
+
+  await confirmDeleteAccount();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+});
+
+test.each([texts.confirmDelete, texts.cancel, texts.backToMedications])(
+  'blocks "%s" while the account deletion is on its way',
+  async (button) => {
+    answerDeleteAccountWith(neverAnswers);
+
+    await confirmDeleteAccount();
+
+    expect(screen.getByRole("button", { name: button })).toBeDisabled();
+  },
+);
+
+test("lets the person go back to the medications after a wrong password", async () => {
+  answerDeleteAccountWith(
+    apiAnswer(400, { password: [WRONG_PASSWORD_MESSAGE] }),
+  );
+  await confirmDeleteAccount();
+  await screen.findByText(WRONG_PASSWORD_MESSAGE);
+
+  await userEvent.click(
+    screen.getByRole("link", { name: texts.backToMedications }),
+  );
+
+  expect(screen.getByText("The home page")).toBeInTheDocument();
+});
+
+test("keeps the token when the API cannot be reached to delete the account", async () => {
+  answerDeleteAccountWith(networkDown);
+
+  await confirmDeleteAccount();
+  await screen.findByRole("alert");
+
+  expect(readToken()).toBe("abc123");
+});
+
+test("deletes the account when the person tries again after a failure", async () => {
+  answerDeleteAccountWith(networkDown);
+  await confirmDeleteAccount();
+  await screen.findByRole("alert");
+  answerDeleteAccountWith(noContent);
+
+  await click(texts.confirmDelete);
+
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    texts.accountDeleted,
+  );
+});
+
+test("shows no notice on the login when the API refuses the token on deletion", async () => {
+  answerDeleteAccountWith(apiAnswer(401, { detail: "Invalid token." }));
+
+  await confirmDeleteAccount();
+  await screen.findByRole("button", { name: texts.logIn });
+
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("goes to the login when the API refuses the token on deletion", async () => {
+  answerDeleteAccountWith(apiAnswer(401, { detail: "Invalid token." }));
+
+  await confirmDeleteAccount();
+
+  expect(
+    await screen.findByRole("button", { name: texts.logIn }),
+  ).toBeInTheDocument();
+});
+
+test("tells that the account was deleted when the person left the page before the answer", async () => {
+  const finishDeletion = await leavePageBeforeDeletionAnswers();
+
+  await act(async () => finishDeletion());
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.accountDeleted);
+});
+
+test("keeps the token of another account when the deletion answers late", async () => {
+  const finishDeletion = await logInToAnotherAccountBeforeDeletionAnswers();
+
+  await act(async () => finishDeletion());
+
+  expect(readToken()).toBe("token-of-another-account");
+});
+
+test("leaves another account on its page when the deletion answers late", async () => {
+  const finishDeletion = await logInToAnotherAccountBeforeDeletionAnswers();
+
+  await act(async () => finishDeletion());
+
+  expect(screen.getByText("The home page")).toBeInTheDocument();
 });
