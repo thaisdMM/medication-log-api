@@ -1,9 +1,7 @@
 import { type FormEvent, type MouseEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 import { ApiError } from "../api/client.ts";
-import type { LoginState } from "../auth/LoginPage.tsx";
-import { clearToken, readToken } from "../auth/tokenStorage.ts";
+import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLoginAfter.ts";
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import {
@@ -15,11 +13,9 @@ import { TextField } from "../forms/TextField.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonPair } from "../layout/ButtonPair.tsx";
 import { Card } from "../layout/Card.tsx";
-import { PATHS } from "../paths.ts";
 import { deleteAccount } from "./account.ts";
 
 const SHOWN_FIELDS = ["password"];
-const ACCOUNT_DELETED: LoginState = { notice: "accountDeleted" };
 
 function ignoreSecondOfDoubleClick(event: MouseEvent) {
   if (event.detail > 1) {
@@ -40,18 +36,20 @@ function PasswordConfirmation({
   onCancel,
 }: PasswordConfirmationProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const forgetTokenAndOpenLoginAfter = useForgetTokenAndOpenLoginAfter();
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
 
   async function sendPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const password = String(new FormData(event.currentTarget).get("password"));
-    const token = readToken();
     setErrors(NO_ERRORS);
     setIsDeleting(true);
     try {
-      await deleteAccount(password);
+      await forgetTokenAndOpenLoginAfter(
+        () => deleteAccount(password),
+        "accountDeleted",
+      );
     } catch (error) {
       if (openLoginIfTokenRefused(error)) {
         return;
@@ -62,11 +60,6 @@ function PasswordConfirmation({
       );
       setErrors(formErrorsFrom(error, SHOWN_FIELDS, unexpectedMessage));
       setIsDeleting(false);
-      return;
-    }
-    if (readToken() === token) {
-      clearToken();
-      navigate(PATHS.login, { replace: true, state: ACCOUNT_DELETED });
     }
   }
 
