@@ -10,7 +10,7 @@ type ConfirmationProps = {
   question: string;
   confirmLabel: string;
   confirm: () => Promise<void>;
-  onConfirmed: () => void;
+  onConfirmed?: () => void;
   onCancel: () => void;
 };
 
@@ -43,7 +43,7 @@ export function Confirmation({
       setSending(false);
       return;
     }
-    onConfirmed();
+    onConfirmed?.();
   }
 
   return (

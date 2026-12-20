@@ -1,8 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import type { LoginState } from "../auth/LoginPage.tsx";
-import { clearToken } from "../auth/tokenStorage.ts";
+import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLoginAfter.ts";
 import { Confirmation } from "../forms/Confirmation.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
@@ -12,18 +10,11 @@ import { PATHS } from "../paths.ts";
 import { logOutEverywhere } from "./account.ts";
 import { DeleteAccount } from "./DeleteAccount.tsx";
 
-const LOGGED_OUT_EVERYWHERE: LoginState = { notice: "loggedOutEverywhere" };
-
 function LogOutEverywhere() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const forgetTokenAndOpenLoginAfter = useForgetTokenAndOpenLoginAfter();
   const titleId = useId();
   const [isConfirming, setIsConfirming] = useState(false);
-
-  function forgetTokenAndOpenLogin() {
-    clearToken();
-    navigate(PATHS.login, { replace: true, state: LOGGED_OUT_EVERYWHERE });
-  }
 
   return (
     <Card titleId={titleId}>
@@ -35,8 +26,12 @@ function LogOutEverywhere() {
         <Confirmation
           question={t("logOutEverywhereQuestion")}
           confirmLabel={t("confirmLogOutEverywhere")}
-          confirm={logOutEverywhere}
-          onConfirmed={forgetTokenAndOpenLogin}
+          confirm={() =>
+            forgetTokenAndOpenLoginAfter(
+              logOutEverywhere,
+              "loggedOutEverywhere",
+            )
+          }
           onCancel={() => setIsConfirming(false)}
         />
       ) : (

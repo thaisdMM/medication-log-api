@@ -3,7 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LoginPage } from "../auth/LoginPage.tsx";
-import { readToken, saveToken } from "../auth/tokenStorage.ts";
+import { clearToken, readToken, saveToken } from "../auth/tokenStorage.ts";
 import { resources } from "../i18n/resources.ts";
 import {
   type Answer,
@@ -77,24 +77,36 @@ async function confirmDeleteAccount(password?: string) {
   await click(texts.confirmDelete);
 }
 
-async function leavePageBeforeDeletionAnswers() {
-  let answerDeletion: (response: Response) => void = () => undefined;
-  answerDeleteAccountWith(
-    () =>
+async function leavePageBeforeAnswer(
+  url: string,
+  confirm: () => Promise<void>,
+) {
+  let answerRequest: (response: Response) => void = () => undefined;
+  answerByAddress(fetchMock, {
+    [url]: () =>
       new Promise((resolve) => {
-        answerDeletion = resolve;
+        answerRequest = resolve;
       }),
-  );
-  await confirmDeleteAccount();
+  });
+  await confirm();
   await click("Browser back");
-  return () => answerDeletion(new Response(null, { status: 204 }));
+  return () => answerRequest(new Response(null, { status: 204 }));
 }
 
-async function logInToAnotherAccountBeforeDeletionAnswers() {
-  const finishDeletion = await leavePageBeforeDeletionAnswers();
-  saveToken("token-of-another-account");
-  return finishDeletion;
-}
+const ACTIONS_THAT_OPEN_THE_LOGIN = [
+  {
+    action: "the log out on every device",
+    url: LOGOUT_ALL_URL,
+    confirm: confirmLogOutEverywhere,
+    notice: texts.loggedOutEverywhere,
+  },
+  {
+    action: "the account deletion",
+    url: DELETE_ACCOUNT_URL,
+    confirm: confirmDeleteAccount,
+    notice: texts.accountDeleted,
+  },
+];
 
 beforeEach(() => {
   answerLogOutEverywhereWith(noContent);
@@ -431,26 +443,49 @@ test("goes to the login when the API refuses the token on deletion", async () =>
   ).toBeInTheDocument();
 });
 
-test("tells that the account was deleted when the person left the page before the answer", async () => {
-  const finishDeletion = await leavePageBeforeDeletionAnswers();
+test.each(ACTIONS_THAT_OPEN_THE_LOGIN)(
+  "tells the result of $action when the person left the page before the answer",
+  async ({ url, confirm, notice }) => {
+    const finishRequest = await leavePageBeforeAnswer(url, confirm);
 
-  await act(async () => finishDeletion());
+    await act(async () => finishRequest());
 
-  expect(screen.getByRole("status")).toHaveTextContent(texts.accountDeleted);
-});
+    expect(screen.getByRole("status")).toHaveTextContent(notice);
+  },
+);
 
-test("keeps the token of another account when the deletion answers late", async () => {
-  const finishDeletion = await logInToAnotherAccountBeforeDeletionAnswers();
+test.each(ACTIONS_THAT_OPEN_THE_LOGIN)(
+  "keeps the token of another account when $action answers late",
+  async ({ url, confirm }) => {
+    const finishRequest = await leavePageBeforeAnswer(url, confirm);
+    saveToken("token-of-another-account");
 
-  await act(async () => finishDeletion());
+    await act(async () => finishRequest());
 
-  expect(readToken()).toBe("token-of-another-account");
-});
+    expect(readToken()).toBe("token-of-another-account");
+  },
+);
 
-test("leaves another account on its page when the deletion answers late", async () => {
-  const finishDeletion = await logInToAnotherAccountBeforeDeletionAnswers();
+test.each(ACTIONS_THAT_OPEN_THE_LOGIN)(
+  "leaves another account on its page when $action answers late",
+  async ({ url, confirm }) => {
+    const finishRequest = await leavePageBeforeAnswer(url, confirm);
+    saveToken("token-of-another-account");
 
-  await act(async () => finishDeletion());
+    await act(async () => finishRequest());
 
-  expect(screen.getByText("The home page")).toBeInTheDocument();
-});
+    expect(screen.getByText("The home page")).toBeInTheDocument();
+  },
+);
+
+test.each(ACTIONS_THAT_OPEN_THE_LOGIN)(
+  "leaves a person who already logged out on the same page when $action answers late",
+  async ({ url, confirm }) => {
+    const finishRequest = await leavePageBeforeAnswer(url, confirm);
+    clearToken();
+
+    await act(async () => finishRequest());
+
+    expect(screen.getByText("The home page")).toBeInTheDocument();
+  },
+);
