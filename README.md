@@ -14,12 +14,11 @@ It integrates with **Telegram**: an account links its chat once, and the bot
 answers `/list` with that account's medications in use
 ([how it works](#-telegram-bot)).
 
-A web interface in React with TypeScript is live and growing: today it
-creates an account, logs in and out, and shows a waiting screen while the API
-wakes up. Medications and the Telegram link come next; until then, they are
-explored through HTTP requests and the interactive documentation. Health data
-is a sensitive category, so the public environment only ever holds fictional
-data.
+A web interface in React with TypeScript covers the whole flow: create an
+account, log in, add, edit and delete medications, link Telegram, log out on
+every device and delete the account. The same actions are available through
+HTTP requests and the interactive documentation. Health data is a sensitive
+category, so the public environment only ever holds fictional data.
 
 **Stack:** Python 3.14 · Django 6.1 · Django REST Framework · PostgreSQL ·
 Docker · GitHub Actions · Telegram Bot API · React · TypeScript · deployed on
@@ -42,8 +41,8 @@ through CI, before the next one starts.
 
 | | |
 |---|---|
-| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, logout and a waiting screen while the API wakes up |
-| **Next** | Medications and the Telegram link on the web interface |
+| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, medications, the Telegram link, account settings and a waiting screen while the API wakes up |
+| **Next** | Clearer loading messages and forms on the web interface, then the interface in Portuguese |
 
 The full plan and the reasons for its order are in the
 [roadmap](docs/task-slices/0001-roadmap.md).
@@ -266,14 +265,16 @@ The public environment only holds fictional data, so use a made-up email.
 ## 🤖 Telegram bot
 
 The bot shows an account's medications in use. Linking and unlinking happen
-in the API, through the [interactive documentation](#-using-the-interactive-documentation)
+on the [Telegram page](https://medication-log-web.thaisdmm.workers.dev/telegram)
+of the web interface, or through the
+[interactive documentation](#-using-the-interactive-documentation)
 (steps 11 to 13); reading happens in the chat. It works on the public
 environment only.
 
-1. **Ask for a link** — **POST /api/telegram/link/** returns a `link`. It
+1. **Generate a link** — on the Telegram page, choose **Generate a link**. It
    works once, within 10 minutes.
-2. **Open it** — on a phone or computer with Telegram, then choose
-   **Start**. The bot answers "Your account is linked."
+2. **Open it** — choose **Open Telegram**, or scan the QR code with a phone,
+   then choose **Start**. The bot answers "Your account is linked."
 3. **Send `/list`** — the medications in use, by name, with concentration
    and form. Suspended medications do not appear.
 4. **Send `/help`** — what the bot does and how to unlink. Any other message
@@ -283,7 +284,7 @@ Good to know:
 
 - The bot answers private chats only, never groups.
 - One chat for one account: a new link replaces the old one.
-- Logging out does not unlink the chat. **DELETE /api/telegram/link/** or
+- Logging out does not unlink the chat. **Unlink** on the Telegram page or
   deleting the account does.
 - On the free tier, the first message after a while can take up to a minute
   while the service wakes.
