@@ -83,7 +83,8 @@ function PasswordConfirmation({
           type="submit"
           size="small"
           onClick={ignoreSecondOfDoubleClick}
-          disabled={isDeleting}
+          waitingLabel={t("deleting")}
+          isWaiting={isDeleting}
         >
           {t("confirmDelete")}
         </Button>

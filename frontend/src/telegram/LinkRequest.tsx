@@ -93,7 +93,8 @@ export function LinkRequest({ onLinked }: LinkRequestProps) {
           type="button"
           variant="secondary"
           onClick={checkAgain}
-          disabled={sending}
+          waitingLabel={t("checkingLink")}
+          isWaiting={sending}
         >
           {t("checkAgain")}
         </Button>
@@ -126,7 +127,12 @@ export function LinkRequest({ onLinked }: LinkRequestProps) {
         <p>{t("telegramPurpose")}</p>
       )}
       <ErrorMessages messages={errors} />
-      <Button type="button" onClick={generate} disabled={sending}>
+      <Button
+        type="button"
+        onClick={generate}
+        waitingLabel={t("generatingLink")}
+        isWaiting={sending}
+      >
         {t(hasExpired ? "generateNewLink" : "generateLink")}
       </Button>
     </>

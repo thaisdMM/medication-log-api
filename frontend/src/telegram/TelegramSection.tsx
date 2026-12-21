@@ -18,6 +18,7 @@ function Linked({ linkedAt, onUnlinked }: LinkedProps) {
         <Confirmation
           question={t("unlinkQuestion")}
           confirmLabel={t("confirmUnlink")}
+          confirmingLabel={t("unlinking")}
           confirm={unlinkTelegram}
           onConfirmed={onUnlinked}
           onCancel={() => setIsConfirming(false)}

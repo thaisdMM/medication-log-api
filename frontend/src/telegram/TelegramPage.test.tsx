@@ -249,8 +249,19 @@ test("blocks the button while the link is being generated", async () => {
   await click(texts.generateLink);
 
   expect(
-    screen.getByRole("button", { name: texts.generateLink }),
+    screen.getByRole("button", { name: texts.generatingLink }),
   ).toBeDisabled();
+});
+
+test("says the link is being generated while it is on its way", async () => {
+  answers.POST = neverAnswers;
+  openTelegramPage();
+
+  await click(texts.generateLink);
+
+  expect(
+    screen.getByRole("button", { name: texts.generatingLink }),
+  ).toBeInTheDocument();
 });
 
 test("goes to the login when the API refuses the token on generating a link", async () => {
@@ -326,7 +337,20 @@ test("blocks the check while it is on its way", async () => {
 
   await click(texts.checkAgain);
 
-  expect(screen.getByRole("button", { name: texts.checkAgain })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: texts.checkingLink }),
+  ).toBeDisabled();
+});
+
+test("says the link is being checked while the check is on its way", async () => {
+  await openWithBotLink();
+  answers.GET = neverAnswers;
+
+  await click(texts.checkAgain);
+
+  expect(
+    screen.getByRole("button", { name: texts.checkingLink }),
+  ).toBeInTheDocument();
 });
 
 test("keeps the link on screen until it expires", async () => {
@@ -499,6 +523,17 @@ test("replaces a link that did not work with a new one", async () => {
   );
 });
 
+test("says the link is being generated when a new one replaces it", async () => {
+  await openNotLinkedYet();
+  answers.POST = neverAnswers;
+
+  await click(texts.generateNewLink);
+
+  expect(
+    screen.getByRole("button", { name: texts.generatingLink }),
+  ).toBeInTheDocument();
+});
+
 test("takes the replaced link off the screen while the new one is generated", async () => {
   await openNotLinkedYet();
   answers.POST = neverAnswers;
@@ -613,6 +648,16 @@ test("tells the API to unlink when the person confirms", async () => {
   await openLinkedAndConfirmUnlink();
 
   expect(callsWith("DELETE")).toHaveLength(1);
+});
+
+test("says Telegram is being unlinked while the request is on its way", async () => {
+  answers.DELETE = neverAnswers;
+
+  await openLinkedAndConfirmUnlink();
+
+  expect(
+    screen.getByRole("button", { name: texts.unlinking }),
+  ).toBeInTheDocument();
 });
 
 test.each([

@@ -169,7 +169,17 @@ test("blocks the save button while the medication is on its way", async () => {
 
   await clickSave();
 
-  expect(screen.getByRole("button", { name: texts.save })).toBeDisabled();
+  expect(screen.getByRole("button", { name: texts.saving })).toBeDisabled();
+});
+
+test("says the medication is being saved while it is on its way", async () => {
+  fetchMock.mockImplementation(neverAnswers);
+
+  await clickSave();
+
+  expect(
+    screen.getByRole("button", { name: texts.saving }),
+  ).toBeInTheDocument();
 });
 
 test("blocks the cancel button while the medication is on its way", async () => {

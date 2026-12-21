@@ -134,7 +134,12 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
         errors={errors.fields.state}
       />
       <ButtonPair>
-        <Button type="submit" size="small" disabled={sending}>
+        <Button
+          type="submit"
+          size="small"
+          waitingLabel={t("saving")}
+          isWaiting={sending}
+        >
           {t("save")}
         </Button>
         <Button

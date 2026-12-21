@@ -186,7 +186,17 @@ test("blocks the button while the login is on its way", async () => {
 
   await logIn();
 
-  expect(screen.getByRole("button", { name: texts.logIn })).toBeDisabled();
+  expect(screen.getByRole("button", { name: texts.loggingIn })).toBeDisabled();
+});
+
+test("says the person is being logged in while the login is on its way", async () => {
+  fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
+
+  await logIn();
+
+  expect(
+    screen.getByRole("button", { name: texts.loggingIn }),
+  ).toBeInTheDocument();
 });
 
 test("sends a person who is logged in to the home page", () => {

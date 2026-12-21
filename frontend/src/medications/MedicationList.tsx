@@ -35,11 +35,12 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
         <strong className="text-2xl">{medication.name}</strong>
         <span>{detailsOf(medication, t)}</span>
       </div>
-      <div className="w-full max-w-68 sm:shrink-0">
+      <div className="w-full max-w-72 sm:shrink-0">
         {isConfirming ? (
           <Confirmation
             question={t("deleteQuestion", { name: medication.name })}
             confirmLabel={t("confirmDelete")}
+            confirmingLabel={t("deleting")}
             confirm={() => deleteMedication(id)}
             onConfirmed={onDeleted}
             onCancel={() => setIsConfirming(false)}
