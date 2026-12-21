@@ -9,6 +9,7 @@ import { ErrorMessages } from "./ErrorMessages.tsx";
 type ConfirmationProps = {
   question: string;
   confirmLabel: string;
+  confirmingLabel: string;
   confirm: () => Promise<void>;
   onConfirmed?: () => void;
   onCancel: () => void;
@@ -17,6 +18,7 @@ type ConfirmationProps = {
 export function Confirmation({
   question,
   confirmLabel,
+  confirmingLabel,
   confirm,
   onConfirmed,
   onCancel,
@@ -55,7 +57,8 @@ export function Confirmation({
           type="button"
           size="small"
           onClick={sendConfirmation}
-          disabled={sending}
+          waitingLabel={confirmingLabel}
+          isWaiting={sending}
         >
           {confirmLabel}
         </Button>

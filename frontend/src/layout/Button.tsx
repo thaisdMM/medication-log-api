@@ -27,6 +27,19 @@ export function buttonStyles(
   return `${BASE_STYLES} ${SIZE_STYLES[size]} ${VARIANT_STYLES[variant]}`;
 }
 
+type ButtonLabelProps = { children: ReactNode; isShown: boolean };
+
+function ButtonLabel({ children, isShown }: ButtonLabelProps) {
+  return (
+    <span
+      aria-hidden={isShown ? undefined : true}
+      className={`col-start-1 row-start-1 ${isShown ? "" : "invisible"}`}
+    >
+      {children}
+    </span>
+  );
+}
+
 type ButtonProps = {
   children: ReactNode;
   type: "button" | "submit";
@@ -34,6 +47,8 @@ type ButtonProps = {
   size?: ButtonSize;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
+  waitingLabel?: string;
+  isWaiting?: boolean;
   "aria-controls"?: string;
 };
 
@@ -43,18 +58,27 @@ export function Button({
   variant = "primary",
   size,
   onClick,
-  disabled,
+  disabled = false,
+  waitingLabel,
+  isWaiting = false,
   "aria-controls": ariaControls,
 }: ButtonProps) {
   return (
     <button
       type={type}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || isWaiting}
       aria-controls={ariaControls}
       className={buttonStyles(variant, size)}
     >
-      {children}
+      {waitingLabel === undefined ? (
+        children
+      ) : (
+        <span className="grid items-center">
+          <ButtonLabel isShown={!isWaiting}>{children}</ButtonLabel>
+          <ButtonLabel isShown={isWaiting}>{waitingLabel}</ButtonLabel>
+        </span>
+      )}
     </button>
   );
 }

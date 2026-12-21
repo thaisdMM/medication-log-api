@@ -87,7 +87,7 @@ export function LoginPage() {
           autoComplete="current-password"
           errors={errors.fields.password}
         />
-        <Button type="submit" disabled={sending}>
+        <Button type="submit" waitingLabel={t("loggingIn")} isWaiting={sending}>
           {t("logIn")}
         </Button>
       </form>

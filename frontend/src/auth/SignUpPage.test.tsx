@@ -139,8 +139,24 @@ test("blocks the button while the account is on its way", async () => {
   await signUp();
 
   expect(
-    screen.getByRole("button", { name: texts.createAccount }),
+    screen.getByRole("button", { name: texts.creatingAccount }),
   ).toBeDisabled();
+});
+
+test.each([
+  ["the account is on its way", [neverAnswers]],
+  [
+    "the login after it is on its way",
+    [apiAnswer(201, { id: 7 }), neverAnswers],
+  ],
+])("says the account is being created while %s", async (_case, answers) => {
+  answerWith(...answers);
+
+  await signUp();
+
+  expect(
+    screen.getByRole("button", { name: texts.creatingAccount }),
+  ).toBeInTheDocument();
 });
 
 test("opens the login with a notice when the login after creating the account fails", async () => {

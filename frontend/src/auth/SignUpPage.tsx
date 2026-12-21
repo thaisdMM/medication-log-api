@@ -82,7 +82,11 @@ export function SignUpPage() {
           autoComplete="new-password"
           errors={errors.fields.password}
         />
-        <Button type="submit" disabled={sending}>
+        <Button
+          type="submit"
+          waitingLabel={t("creatingAccount")}
+          isWaiting={sending}
+        >
           {t("createAccount")}
         </Button>
       </form>

@@ -26,6 +26,7 @@ function LogOutEverywhere() {
         <Confirmation
           question={t("logOutEverywhereQuestion")}
           confirmLabel={t("confirmLogOutEverywhere")}
+          confirmingLabel={t("loggingOut")}
           confirm={() =>
             forgetTokenAndOpenLoginAfter(
               logOutEverywhere,

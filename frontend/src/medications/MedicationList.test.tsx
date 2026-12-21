@@ -229,7 +229,7 @@ test("clears the earlier error when the deletion is confirmed again", async () =
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-test.each([texts.confirmDelete, texts.cancel])(
+test.each([texts.deleting, texts.cancel])(
   'blocks "%s" while the deletion is on its way',
   async (button) => {
     fetchMock.mockImplementation(neverAnswers);
@@ -240,6 +240,17 @@ test.each([texts.confirmDelete, texts.cancel])(
     expect(screen.getByRole("button", { name: button })).toBeDisabled();
   },
 );
+
+test("says the medication is being deleted while the deletion is on its way", async () => {
+  fetchMock.mockImplementation(neverAnswers);
+  openList([dipirona]);
+
+  await confirmDeletionOf(dipirona);
+
+  expect(
+    screen.getByRole("button", { name: texts.deleting }),
+  ).toBeInTheDocument();
+});
 
 test("goes to the login when the API refuses the token", async () => {
   fetchMock.mockResolvedValue(jsonResponse(401, { detail: "Invalid token." }));

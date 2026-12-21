@@ -179,6 +179,16 @@ test("tells the API to log out every device when the person confirms", async () 
   expect(init?.method).toBe("POST");
 });
 
+test("says the person is being logged out while the log out on every device is on its way", async () => {
+  answerLogOutEverywhereWith(neverAnswers);
+
+  await confirmLogOutEverywhere();
+
+  expect(
+    screen.getByRole("button", { name: texts.loggingOut }),
+  ).toBeInTheDocument();
+});
+
 test("forgets the token of this tab after logging out on every device", async () => {
   await confirmLogOutEverywhere();
   await screen.findByRole("button", { name: texts.logIn });
@@ -377,7 +387,7 @@ test.each([
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
 });
 
-test.each([texts.confirmDelete, texts.cancel, texts.backToMedications])(
+test.each([texts.deleting, texts.cancel, texts.backToMedications])(
   'blocks "%s" while the account deletion is on its way',
   async (button) => {
     answerDeleteAccountWith(neverAnswers);
@@ -387,6 +397,16 @@ test.each([texts.confirmDelete, texts.cancel, texts.backToMedications])(
     expect(screen.getByRole("button", { name: button })).toBeDisabled();
   },
 );
+
+test("says the account is being deleted while the deletion is on its way", async () => {
+  answerDeleteAccountWith(neverAnswers);
+
+  await confirmDeleteAccount();
+
+  expect(
+    screen.getByRole("button", { name: texts.deleting }),
+  ).toBeInTheDocument();
+});
 
 test("lets the person go back to the medications after a wrong password", async () => {
   answerDeleteAccountWith(
