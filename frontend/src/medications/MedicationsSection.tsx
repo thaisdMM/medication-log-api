@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { LoadError } from "../api/LoadError.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
+import { LoadingMessage } from "../layout/LoadingMessage.tsx";
 import { SectionTitle } from "../layout/SectionTitle.tsx";
 import { PATHS } from "../paths.ts";
 import { MedicationList } from "./MedicationList.tsx";
@@ -26,11 +27,7 @@ export function MedicationsSection({
       <SectionTitle>{t("yourMedications")}</SectionTitle>
       <div className="flex flex-col gap-4">
         <ButtonLink to={PATHS.newMedication}>{t("addMedication")}</ButtonLink>
-        {isLoading && (
-          <p role="status" className="text-2xl text-slate-800">
-            {t("loadingMedications")}
-          </p>
-        )}
+        {isLoading && <LoadingMessage text={t("loadingMedications")} />}
         {error !== null && <LoadError error={error} tryAgain={tryAgain} />}
         {medications !== null && <MedicationList medications={medications} />}
       </div>

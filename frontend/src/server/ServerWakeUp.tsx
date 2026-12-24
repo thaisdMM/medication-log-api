@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../layout/Button.tsx";
+import { LoadingMessage } from "../layout/LoadingMessage.tsx";
 import { Page } from "../layout/Page.tsx";
 import { waitForServer } from "./waitForServer.ts";
 
@@ -31,9 +32,7 @@ export function ServerWakeUp({ children }: { children: ReactNode }) {
   return (
     <Page isTextCentred>
       {isWaiting ? (
-        <p className="text-2xl text-slate-800" role="status">
-          {t("serverStarting")}
-        </p>
+        <LoadingMessage text={t("serverStarting")} />
       ) : (
         <>
           <p className="text-2xl text-slate-800" role="alert">

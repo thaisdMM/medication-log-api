@@ -4,6 +4,7 @@ import { errorMessagesFrom } from "../api/errorMessages.ts";
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import { Button } from "../layout/Button.tsx";
+import { LoadingMessage } from "../layout/LoadingMessage.tsx";
 import { BotLinkCard } from "./BotLinkCard.tsx";
 import {
   type BotLink,
@@ -108,7 +109,7 @@ export function LinkRequest({ onLinked }: LinkRequestProps) {
   }
   if (stage.name === "checkingExpired") {
     return sending ? (
-      <p role="status">{t("checkingLink")}</p>
+      <LoadingMessage text={t("checkingLink")} />
     ) : (
       <>
         <ErrorMessages messages={errors} />

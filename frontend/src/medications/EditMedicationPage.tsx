@@ -4,6 +4,7 @@ import { useParams } from "react-router";
 import { LoadError } from "../api/LoadError.tsx";
 import { useLoaded } from "../api/useLoaded.ts";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
+import { LoadingMessage } from "../layout/LoadingMessage.tsx";
 import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
 import { PATHS } from "../paths.ts";
 import { MedicationForm } from "./MedicationForm.tsx";
@@ -25,7 +26,7 @@ function EditMedication({ id }: { id: string }) {
     );
   }
   if (medication === null) {
-    return null;
+    return <LoadingMessage text={t("loading")} />;
   }
   return (
     <MedicationForm

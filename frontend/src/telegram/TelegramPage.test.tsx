@@ -148,6 +148,31 @@ test("shows since when the account is linked", async () => {
   ).toBeInTheDocument();
 });
 
+test("says the page is loading", () => {
+  answers.GET = neverAnswers;
+
+  openTelegramPage();
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.loading);
+});
+
+test("stops saying the page is loading when the link arrives", async () => {
+  openTelegramPage();
+
+  await screen.findByRole("button", { name: texts.generateLink });
+
+  expect(screen.queryByText(texts.loading)).not.toBeInTheDocument();
+});
+
+test("stops saying the page is loading when the link cannot be loaded", async () => {
+  answers.GET = networkDown;
+
+  openTelegramPage();
+  await screen.findByRole("alert");
+
+  expect(screen.queryByText(texts.loading)).not.toBeInTheDocument();
+});
+
 test("goes back to the medications", async () => {
   openTelegramPage();
 
@@ -177,6 +202,17 @@ test("loads the link again when the person tries again", async () => {
   await click(texts.tryAgain);
 
   expect(await screen.findByText(linkedSince)).toBeInTheDocument();
+});
+
+test("says the page is loading when the person tries again", async () => {
+  answers.GET = networkDown;
+  openTelegramPage();
+  await screen.findByRole("alert");
+  answers.GET = neverAnswers;
+
+  await click(texts.tryAgain);
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.loading);
 });
 
 test("goes to the login when the API refuses the token on opening", async () => {
