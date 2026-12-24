@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import {
   createMemoryRouter,
@@ -221,6 +221,15 @@ test("shows that the account was created when the sign-up opens the login", () =
   openLoginPage(fromSignUp);
 
   expect(screen.getByRole("status")).toHaveTextContent(texts.accountCreated);
+});
+
+test("hides the check mark of the account notice from screen readers", () => {
+  openLoginPage(fromSignUp);
+
+  expect(within(screen.getByRole("status")).getByText("✓")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
 });
 
 test("shows no account notice when the login is opened directly", () => {

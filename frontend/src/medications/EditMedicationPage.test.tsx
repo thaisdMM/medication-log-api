@@ -10,6 +10,7 @@ import {
   dipirona,
   jsonResponse,
   networkDown,
+  neverAnswers,
   sentRequest,
   vitaminD,
 } from "../test-utils.ts";
@@ -66,6 +67,31 @@ test.each([
   openEditPage();
 
   expect(await screen.findByLabelText(label)).toHaveValue(value);
+});
+
+test("says the medication is loading", () => {
+  fetchMock.mockImplementation(neverAnswers);
+
+  openEditPage();
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.loading);
+});
+
+test("stops saying the medication is loading when it arrives", async () => {
+  openEditPage();
+
+  await screen.findByLabelText(texts.name);
+
+  expect(screen.queryByText(texts.loading)).not.toBeInTheDocument();
+});
+
+test("stops saying the medication is loading when it cannot be loaded", async () => {
+  fetchMock.mockImplementation(networkDown);
+
+  openEditPage();
+  await screen.findByRole("alert");
+
+  expect(screen.queryByText(texts.loading)).not.toBeInTheDocument();
 });
 
 test("shows the medication of the new address when the address changes", async () => {
@@ -192,6 +218,19 @@ test("loads the medication again when the person tries again", async () => {
   );
 
   expect(await screen.findByLabelText(texts.name)).toHaveValue("Dipirona");
+});
+
+test("says the medication is loading when the person tries again", async () => {
+  fetchMock
+    .mockImplementationOnce(networkDown)
+    .mockImplementation(neverAnswers);
+  openEditPage();
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: texts.tryAgain }),
+  );
+
+  expect(screen.getByRole("status")).toHaveTextContent(texts.loading);
 });
 
 test("goes to the login when the API refuses the token", async () => {

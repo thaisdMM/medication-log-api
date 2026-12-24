@@ -10,6 +10,7 @@ import {
 import { TextField } from "../forms/TextField.tsx";
 import { Button } from "../layout/Button.tsx";
 import { Page } from "../layout/Page.tsx";
+import { SuccessNotice } from "../layout/SuccessNotice.tsx";
 import { PATHS } from "../paths.ts";
 import { logIn } from "./logIn.ts";
 import { readToken } from "./tokenStorage.ts";
@@ -67,11 +68,7 @@ export function LoginPage() {
         noValidate
         className="flex w-full flex-col gap-6"
       >
-        {notice !== null && (
-          <p role="status" className="text-xl text-slate-800">
-            {t(notice)}
-          </p>
-        )}
+        {notice !== null && <SuccessNotice text={t(notice)} />}
         <ErrorMessages messages={errors.form} />
         <TextField
           name="email"

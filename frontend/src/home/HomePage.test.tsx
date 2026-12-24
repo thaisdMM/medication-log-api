@@ -322,7 +322,6 @@ test("leaves the explanation out when Telegram is linked", async () => {
 });
 
 const telegramUnknown = [
-  ["is still being asked", neverAnswers],
   ["cannot be reached", networkDown],
   ["fails", apiAnswer(500, { detail: "A server error occurred." })],
 ] as const;
@@ -332,7 +331,7 @@ test.each([...telegramUnknown, ["is missing", notLinked] as const])(
   async (_case, answer) => {
     answerTelegramWith(answer);
     openHomePage();
-    await screen.findByText(dipirona.name);
+    await telegramCard().findByRole("link");
 
     expect(shownInCard(texts.telegramCardPurpose)).toBeInTheDocument();
   },
@@ -343,7 +342,7 @@ test.each(telegramUnknown)(
   async (_case, answer) => {
     answerTelegramWith(answer);
     openHomePage();
-    await screen.findByText(dipirona.name);
+    await telegramCard().findByRole("link");
 
     expect(
       telegramCard()
@@ -356,20 +355,49 @@ test.each(telegramUnknown)(
 test("shows no error for Telegram when the link cannot be loaded", async () => {
   answerTelegramWith(networkDown);
   openHomePage();
-  await screen.findByText(dipirona.name);
+  await telegramCard().findByRole("link");
 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-test("shows the Telegram card before the API answers", () => {
-  answerAccountAndListWith(neverAnswers, { link: neverAnswers });
+test("says the Telegram card is loading while the link is being asked", () => {
+  answerTelegramWith(neverAnswers);
 
   openHomePage();
 
-  expect(
-    telegramCard().getByRole("link", { name: texts.openTelegramPage }),
-  ).toBeInTheDocument();
+  expect(telegramCard().getByRole("status")).toHaveTextContent(texts.loading);
 });
+
+test("leaves the explanation out while the link is being asked", () => {
+  answerTelegramWith(neverAnswers);
+
+  openHomePage();
+
+  expect(shownInCard(texts.telegramCardPurpose)).not.toBeInTheDocument();
+});
+
+test("offers nothing to open in the Telegram card while the link is being asked", () => {
+  answerTelegramWith(neverAnswers);
+
+  openHomePage();
+
+  expect(telegramCard().queryByRole("link")).not.toBeInTheDocument();
+});
+
+test.each([
+  ["arrives", linked],
+  ["cannot be loaded", networkDown],
+])(
+  "stops saying the Telegram card is loading when the link %s",
+  async (_case, answer) => {
+    answerTelegramWith(answer);
+
+    openHomePage();
+    await telegramCard().findByRole("link");
+
+    expect(telegramCard().queryByRole("status")).not.toBeInTheDocument();
+  },
+);
 
 test("puts the Telegram card before the medications", async () => {
   openHomePage();

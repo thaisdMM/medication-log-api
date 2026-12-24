@@ -21,6 +21,7 @@ export const resources = {
       serverStarting: "Starting the server…",
       serverUnreachable: "The server did not answer.",
       tryAgain: "Try again",
+      loading: "Loading…",
       yourMedications: "Your medications",
       loadingMedications: "Loading your medications…",
       noMedicationsYet: "No medications yet",
