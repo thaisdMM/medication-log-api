@@ -2,9 +2,18 @@ export const resources = {
   en: {
     translation: {
       appName: "Medication Log",
-      name: "Name",
+      nameRequired: "Name (required)",
       email: "Email",
+      emailRequired: "Email (required)",
       password: "Password",
+      passwordRequired: "Password (required)",
+      passwordExample: "blue-house-42",
+      passwordRules: {
+        length: "At least 8 characters",
+        notOnlyNumbers: "Not only numbers",
+        notSimilar: "Not similar to your name or email",
+        notCommon: "Not a common password, such as password123",
+      },
       showPassword: "Show password",
       hidePassword: "Hide password",
       logIn: "Log in",

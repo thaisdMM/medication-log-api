@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ChangeEventHandler, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../layout/Button.tsx";
 import { FieldErrors } from "./FieldErrors.tsx";
@@ -11,6 +11,9 @@ type TextFieldProps = {
   autoComplete: string;
   inputMode?: "decimal";
   defaultValue?: string;
+  placeholder?: string;
+  rules?: string[];
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   errors?: string[];
 };
 
@@ -21,12 +24,20 @@ export function TextField({
   autoComplete,
   inputMode,
   defaultValue,
+  placeholder,
+  rules = [],
+  onChange,
   errors = [],
 }: TextFieldProps) {
   const { t } = useTranslation();
   const [isPasswordShown, setIsPasswordShown] = useState(false);
   const errorsId = `${name}-errors`;
+  const rulesId = `${name}-rules`;
   const hasErrors = errors.length > 0;
+  const hasRules = rules.length > 0;
+  const descriptionIds = [hasErrors && errorsId, hasRules && rulesId]
+    .filter(Boolean)
+    .join(" ");
   const isPassword = type === "password";
 
   return (
@@ -34,6 +45,13 @@ export function TextField({
       <label htmlFor={name} className={LABEL_STYLES}>
         {label}
       </label>
+      {hasRules && (
+        <ul id={rulesId} className="list-disc pl-6 text-xl text-slate-800">
+          {rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      )}
       <input
         id={name}
         name={name}
@@ -41,9 +59,11 @@ export function TextField({
         autoComplete={autoComplete}
         inputMode={inputMode}
         defaultValue={defaultValue}
+        placeholder={placeholder}
+        onChange={onChange}
         aria-invalid={hasErrors}
-        aria-describedby={hasErrors ? errorsId : undefined}
-        className={BOX_STYLES}
+        aria-describedby={descriptionIds || undefined}
+        className={`${BOX_STYLES} placeholder:text-slate-500`}
       />
       {isPassword && (
         <div className="self-start">

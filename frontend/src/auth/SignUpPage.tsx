@@ -63,23 +63,30 @@ export function SignUpPage() {
         <ErrorMessages messages={errors.form} />
         <TextField
           name="name"
-          label={t("name")}
+          label={t("nameRequired")}
           type="text"
           autoComplete="name"
           errors={errors.fields.name}
         />
         <TextField
           name="email"
-          label={t("email")}
+          label={t("emailRequired")}
           type="email"
           autoComplete="email"
           errors={errors.fields.email}
         />
         <TextField
           name="password"
-          label={t("password")}
+          label={t("passwordRequired")}
           type="password"
           autoComplete="new-password"
+          placeholder={t("passwordExample")}
+          rules={[
+            t("passwordRules.length"),
+            t("passwordRules.notOnlyNumbers"),
+            t("passwordRules.notSimilar"),
+            t("passwordRules.notCommon"),
+          ]}
           errors={errors.fields.password}
         />
         <Button

@@ -15,6 +15,7 @@ import { SignUpPage } from "./SignUpPage.tsx";
 import { readToken, saveToken } from "./tokenStorage.ts";
 
 const texts = resources.en.translation;
+const PASSWORD_RULES = Object.values(texts.passwordRules);
 const fetchMock = vi.fn<typeof fetch>();
 const loginAnswer = { token: "abc123", expiry: "2026-12-10T22:00:00Z" };
 
@@ -33,9 +34,15 @@ function openSignUpPage() {
 async function signUp() {
   openSignUpPage();
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText(texts.name), "Ana");
-  await user.type(screen.getByLabelText(texts.email), "ana@example.com");
-  await user.type(screen.getByLabelText(texts.password), "Quiet-River-58");
+  await user.type(screen.getByLabelText(texts.nameRequired), "Ana");
+  await user.type(
+    screen.getByLabelText(texts.emailRequired),
+    "ana@example.com",
+  );
+  await user.type(
+    screen.getByLabelText(texts.passwordRequired),
+    "Quiet-River-58",
+  );
   await user.click(screen.getByRole("button", { name: texts.createAccount }));
 }
 
@@ -95,15 +102,54 @@ test("opens the home page after creating the account", async () => {
 });
 
 test.each([
-  ["name", texts.name, "This field is required."],
-  ["email", texts.email, "A user with this email address already exists."],
-  ["password", texts.password, "This password is too common."],
+  ["name", texts.nameRequired, "This field is required."],
+  [
+    "email",
+    texts.emailRequired,
+    "A user with this email address already exists.",
+  ],
 ])("shows the %s error under that field", async (field, label, message) => {
   answerWith(apiAnswer(400, { [field]: [message] }));
 
   await signUp();
 
   expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message);
+});
+
+test("reads the password error before the password rules", async () => {
+  const message = "This password is too common.";
+  answerWith(apiAnswer(400, { password: [message] }));
+
+  await signUp();
+
+  expect(
+    screen.getByLabelText(texts.passwordRequired),
+  ).toHaveAccessibleDescription([message, ...PASSWORD_RULES].join(" "));
+});
+
+test("shows the password rules before anything is sent", () => {
+  openSignUpPage();
+
+  expect(
+    screen.getByLabelText(texts.passwordRequired),
+  ).toHaveAccessibleDescription(PASSWORD_RULES.join(" "));
+});
+
+test("shows an example inside the password field", () => {
+  openSignUpPage();
+
+  expect(screen.getByLabelText(texts.passwordRequired)).toHaveAttribute(
+    "placeholder",
+    texts.passwordExample,
+  );
+});
+
+test("offers the button while the fields are empty", () => {
+  openSignUpPage();
+
+  expect(
+    screen.getByRole("button", { name: texts.createAccount }),
+  ).toBeEnabled();
 });
 
 test("does not log in when the account is not created", async () => {

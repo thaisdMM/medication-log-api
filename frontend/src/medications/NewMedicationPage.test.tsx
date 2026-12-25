@@ -31,7 +31,7 @@ function openNewMedicationPage() {
 
 async function fillInDipirona() {
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText(texts.name), "Dipirona");
+  await user.type(screen.getByLabelText(texts.nameRequired), "Dipirona");
   await user.type(screen.getByLabelText(texts.concentration), "500");
   await user.selectOptions(screen.getByLabelText(texts.unit), texts.units.mg);
   await user.selectOptions(
@@ -76,7 +76,7 @@ test("sends the medication filled in to create it", async () => {
 });
 
 test("sends the fields left empty as having no value", async () => {
-  await userEvent.type(screen.getByLabelText(texts.name), "Vitamin D");
+  await userEvent.type(screen.getByLabelText(texts.nameRequired), "Vitamin D");
 
   await clickSave();
 
@@ -90,7 +90,7 @@ test("sends the fields left empty as having no value", async () => {
 });
 
 test("sends the state the person chooses", async () => {
-  await userEvent.type(screen.getByLabelText(texts.name), "Dipirona");
+  await userEvent.type(screen.getByLabelText(texts.nameRequired), "Dipirona");
   await userEvent.selectOptions(
     screen.getByLabelText(texts.state),
     texts.states.suspended,
@@ -99,6 +99,21 @@ test("sends the state the person chooses", async () => {
   await clickSave();
 
   expect(sentRequest(fetchMock, 0).body.state).toBe("suspended");
+});
+
+test.each([
+  ["is empty", "{Tab}"],
+  ["has only spaces", "   "],
+])("blocks the save button while the name %s", async (_case, typed) => {
+  await userEvent.type(screen.getByLabelText(texts.nameRequired), typed);
+
+  expect(screen.getByRole("button", { name: texts.save })).toBeDisabled();
+});
+
+test("offers the save button when only the name is filled in", async () => {
+  await userEvent.type(screen.getByLabelText(texts.nameRequired), "Vitamin D");
+
+  expect(screen.getByRole("button", { name: texts.save })).toBeEnabled();
 });
 
 test("opens the list after the medication is saved", async () => {
@@ -110,13 +125,18 @@ test("opens the list after the medication is saved", async () => {
 });
 
 test.each([
-  ["name", texts.name, "This field is required."],
+  [
+    "name",
+    texts.nameRequired,
+    "Ensure this field has no more than 255 characters.",
+  ],
   ["concentration_value", texts.concentration, "A valid number is required."],
   ["concentration_unit", texts.unit, '"kg" is not a valid choice.'],
   ["form", texts.form, '"pill" is not a valid choice.'],
   ["state", texts.state, '"stopped" is not a valid choice.'],
 ])("shows the %s error under that field", async (field, label, message) => {
   fetchMock.mockResolvedValue(jsonResponse(400, { [field]: [message] }));
+  await fillInDipirona();
 
   await clickSave();
 
@@ -142,11 +162,12 @@ test("stays on the form when the medication is not saved", async () => {
 
   await clickSave();
 
-  expect(screen.getByLabelText(texts.name)).toHaveValue("Dipirona");
+  expect(screen.getByLabelText(texts.nameRequired)).toHaveValue("Dipirona");
 });
 
 test("shows a message to try again when the server cannot be reached", async () => {
   fetchMock.mockImplementation(networkDown);
+  await fillInDipirona();
 
   await clickSave();
 
@@ -157,6 +178,7 @@ test("clears the earlier errors when the form is sent again", async () => {
   fetchMock
     .mockImplementationOnce(networkDown)
     .mockImplementation(neverAnswers);
+  await fillInDipirona();
   await clickSave();
 
   await clickSave();
@@ -166,6 +188,7 @@ test("clears the earlier errors when the form is sent again", async () => {
 
 test("blocks the save button while the medication is on its way", async () => {
   fetchMock.mockImplementation(neverAnswers);
+  await fillInDipirona();
 
   await clickSave();
 
@@ -174,6 +197,7 @@ test("blocks the save button while the medication is on its way", async () => {
 
 test("says the medication is being saved while it is on its way", async () => {
   fetchMock.mockImplementation(neverAnswers);
+  await fillInDipirona();
 
   await clickSave();
 
@@ -184,6 +208,7 @@ test("says the medication is being saved while it is on its way", async () => {
 
 test("blocks the cancel button while the medication is on its way", async () => {
   fetchMock.mockImplementation(neverAnswers);
+  await fillInDipirona();
 
   await clickSave();
 
@@ -192,6 +217,7 @@ test("blocks the cancel button while the medication is on its way", async () => 
 
 test("goes to the login when the API refuses the token", async () => {
   fetchMock.mockResolvedValue(jsonResponse(401, { detail: "Invalid token." }));
+  await fillInDipirona();
 
   await clickSave();
 

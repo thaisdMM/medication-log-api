@@ -47,6 +47,10 @@ function optionsOf<Value extends string>(
   return values.map((value) => ({ value, label: labelOf(value) }));
 }
 
+function isBlank(text = "") {
+  return text.trim() === "";
+}
+
 type MedicationFormProps = {
   medication?: MedicationFields;
   save: (medication: MedicationFields) => Promise<void>;
@@ -57,6 +61,7 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
   const navigate = useNavigate();
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
   const [sending, setSending] = useState(false);
+  const [isNameBlank, setIsNameBlank] = useState(isBlank(medication?.name));
   const isStillShown = useIsStillShown();
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const noChoice = { value: "", label: t("noChoice") };
@@ -94,10 +99,11 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
       <ErrorMessages messages={errors.form} />
       <TextField
         name="name"
-        label={t("name")}
+        label={t("nameRequired")}
         type="text"
         autoComplete="off"
         defaultValue={medication?.name}
+        onChange={(event) => setIsNameBlank(isBlank(event.target.value))}
         errors={errors.fields.name}
       />
       <TextField
@@ -139,6 +145,7 @@ export function MedicationForm({ medication, save }: MedicationFormProps) {
           size="small"
           waitingLabel={t("saving")}
           isWaiting={sending}
+          disabled={isNameBlank}
         >
           {t("save")}
         </Button>
