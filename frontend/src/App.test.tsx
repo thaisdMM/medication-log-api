@@ -102,7 +102,9 @@ test("opens the edit page of a medication at its address", async () => {
 
   openAddress("/medications/1/edit");
 
-  expect(await screen.findByLabelText(texts.name)).toHaveValue("Dipirona");
+  expect(await screen.findByLabelText(texts.nameRequired)).toHaveValue(
+    "Dipirona",
+  );
 });
 
 test("sends a person without a token from the edit page to the login", () => {
@@ -193,7 +195,7 @@ test("opens the page again after logging in when the API refused the token on sa
   });
   openAddress("/medications/new");
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText(texts.name), "Dipirona");
+  await user.type(screen.getByLabelText(texts.nameRequired), "Dipirona");
   await user.click(screen.getByRole("button", { name: texts.save }));
 
   await logIn();

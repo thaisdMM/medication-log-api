@@ -42,7 +42,7 @@ through CI, before the next one starts.
 | | |
 |---|---|
 | **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, medications, the Telegram link, account settings and a waiting screen while the API wakes up |
-| **Next** | Clearer loading messages and forms on the web interface, then the interface in Portuguese |
+| **Next** | The interface in Portuguese |
 
 The full plan and the reasons for its order are in the
 [roadmap](docs/task-slices/0001-roadmap.md).

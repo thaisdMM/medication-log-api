@@ -58,7 +58,7 @@ afterEach(() => {
 });
 
 test.each([
-  ["name", texts.name, "Dipirona"],
+  ["name", texts.nameRequired, "Dipirona"],
   ["concentration", texts.concentration, "500"],
   ["unit", texts.unit, "mg"],
   ["form", texts.form, "tablet"],
@@ -80,7 +80,7 @@ test("says the medication is loading", () => {
 test("stops saying the medication is loading when it arrives", async () => {
   openEditPage();
 
-  await screen.findByLabelText(texts.name);
+  await screen.findByLabelText(texts.nameRequired);
 
   expect(screen.queryByText(texts.loading)).not.toBeInTheDocument();
 });
@@ -96,7 +96,7 @@ test("stops saying the medication is loading when it cannot be loaded", async ()
 
 test("shows the medication of the new address when the address changes", async () => {
   openEditPage();
-  await screen.findByLabelText(texts.name);
+  await screen.findByLabelText(texts.nameRequired);
 
   await userEvent.click(
     screen.getByRole("link", { name: "Edit the other medication" }),
@@ -107,7 +107,7 @@ test("shows the medication of the new address when the address changes", async (
 
 test("sends every field of the medication to save the change", async () => {
   openEditPage();
-  const name = await screen.findByLabelText(texts.name);
+  const name = await screen.findByLabelText(texts.nameRequired);
   await userEvent.clear(name);
   await userEvent.type(name, "Novalgina");
 
@@ -124,6 +124,14 @@ test("sends every field of the medication to save the change", async () => {
       state: "suspended",
     },
   });
+});
+
+test("blocks the save button when the person erases the name", async () => {
+  openEditPage();
+
+  await userEvent.clear(await screen.findByLabelText(texts.nameRequired));
+
+  expect(screen.getByRole("button", { name: texts.save })).toBeDisabled();
 });
 
 test("sends a concentration the person erases as having no value", async () => {
@@ -150,7 +158,7 @@ test.each([
   "stays on the page the person opened when an earlier change %s",
   async (_case, status) => {
     openEditPage();
-    await screen.findByLabelText(texts.name);
+    await screen.findByLabelText(texts.nameRequired);
     let finishSaving = (_answer: Response) => {};
     fetchMock.mockImplementationOnce(
       () =>
@@ -217,7 +225,9 @@ test("loads the medication again when the person tries again", async () => {
     await screen.findByRole("button", { name: texts.tryAgain }),
   );
 
-  expect(await screen.findByLabelText(texts.name)).toHaveValue("Dipirona");
+  expect(await screen.findByLabelText(texts.nameRequired)).toHaveValue(
+    "Dipirona",
+  );
 });
 
 test("says the medication is loading when the person tries again", async () => {
