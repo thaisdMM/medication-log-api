@@ -10,6 +10,7 @@ import {
   type Answer,
   apiAnswer,
   jsonResponse,
+  losingFocus,
   networkDown,
   neverAnswers,
   noContent,
@@ -716,4 +717,41 @@ test("still shows the account is linked when it is not unlinked", async () => {
   await screen.findByRole("alert");
 
   expect(screen.getByText(linkedSince)).toBeInTheDocument();
+});
+
+test("moves the keyboard back to the unlink button when the person cancels", async () => {
+  answers.GET = linked;
+  openTelegramPage();
+  await click(texts.unlink);
+
+  await click(texts.cancel);
+
+  expect(screen.getByRole("button", { name: texts.unlink })).toHaveFocus();
+});
+
+test("moves the keyboard to the title of the page when the account is unlinked", async () => {
+  await openLinkedAndConfirmUnlink();
+  await screen.findByRole("button", { name: texts.generateLink });
+
+  expect(screen.getByRole("heading", { name: texts.telegram })).toHaveFocus();
+});
+
+test("moves the keyboard to the question when the unlink confirmation opens", async () => {
+  answers.GET = linked;
+  openTelegramPage();
+
+  await click(texts.unlink);
+
+  expect(screen.getByText(texts.unlinkQuestion)).toHaveFocus();
+});
+
+test("moves the keyboard back to the confirm button when the account is not unlinked", async () => {
+  answers.DELETE = losingFocus(networkDown);
+
+  await openLinkedAndConfirmUnlink();
+  await screen.findByRole("alert");
+
+  expect(
+    screen.getByRole("button", { name: texts.confirmUnlink }),
+  ).toHaveFocus();
 });

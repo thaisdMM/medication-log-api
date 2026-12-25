@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "./SectionTitle.tsx";
 
 type PageWithTopBarProps = {
   children: ReactNode;
   title?: string;
+  titleToFocus?: Ref<HTMLHeadingElement>;
   topBarContent?: ReactNode;
   isWide?: boolean;
 };
@@ -12,6 +13,7 @@ type PageWithTopBarProps = {
 export function PageWithTopBar({
   children,
   title,
+  titleToFocus,
   topBarContent,
   isWide = false,
 }: PageWithTopBarProps) {
@@ -29,7 +31,9 @@ export function PageWithTopBar({
         </div>
       </header>
       <main className={`mx-auto flex ${width} flex-col items-start gap-6 p-6`}>
-        {title !== undefined && <SectionTitle>{title}</SectionTitle>}
+        {title !== undefined && (
+          <SectionTitle ref={titleToFocus}>{title}</SectionTitle>
+        )}
         {children}
       </main>
     </div>

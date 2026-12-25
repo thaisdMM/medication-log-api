@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLoginAfter.ts";
 import { Confirmation } from "../forms/Confirmation.tsx";
+import { useConfirmation } from "../forms/useConfirmation.ts";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { Card } from "../layout/Card.tsx";
@@ -14,7 +15,12 @@ function LogOutEverywhere() {
   const { t } = useTranslation();
   const forgetTokenAndOpenLoginAfter = useForgetTokenAndOpenLoginAfter();
   const titleId = useId();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const {
+    isConfirming,
+    openConfirmation,
+    cancelConfirmation,
+    buttonThatOpensConfirmation,
+  } = useConfirmation();
 
   return (
     <Card titleId={titleId}>
@@ -33,13 +39,14 @@ function LogOutEverywhere() {
               "loggedOutEverywhere",
             )
           }
-          onCancel={() => setIsConfirming(false)}
+          onCancel={cancelConfirmation}
         />
       ) : (
         <Button
+          ref={buttonThatOpensConfirmation}
           type="button"
           variant="secondary"
-          onClick={() => setIsConfirming(true)}
+          onClick={openConfirmation}
         >
           {t("logOutEverywhere")}
         </Button>
