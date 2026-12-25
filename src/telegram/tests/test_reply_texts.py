@@ -1,4 +1,4 @@
-"""Tests for where the bot's replies send the person: the web app, not the API."""
+"""Tests for what the bot's replies say and the web app pages they give."""
 
 import pytest
 
@@ -12,6 +12,9 @@ from telegram.bot import (
 
 HOME_PAGE = "https://medication-log-web.thaisdmm.workers.dev/"
 TELEGRAM_PAGE = "https://medication-log-web.thaisdmm.workers.dev/telegram"
+ACCOUNT_SETTINGS_PAGE = (
+    "https://medication-log-web.thaisdmm.workers.dev/account-settings"
+)
 REPLIES_WITH_DIRECTIONS = [
     pytest.param(NOT_LINKED_REPLY, id="how to link"),
     pytest.param(INVALID_LINK_REPLY, id="link not valid"),
@@ -28,6 +31,9 @@ REPLIES_WITH_DIRECTIONS = [
         pytest.param(INVALID_LINK_REPLY, TELEGRAM_PAGE, id="link not valid"),
         pytest.param(HELP_REPLY, TELEGRAM_PAGE, id="help, to unlink"),
         pytest.param(HELP_REPLY, HOME_PAGE, id="help, to change the state"),
+        pytest.param(
+            HELP_REPLY, ACCOUNT_SETTINGS_PAGE, id="help, to delete the account"
+        ),
         pytest.param(EMPTY_LIST_REPLY, HOME_PAGE, id="empty list"),
         pytest.param(LIST_CUT_LINE, HOME_PAGE, id="list cut line"),
     ],
@@ -52,3 +58,18 @@ def test_how_to_link_reply_says_to_unlink_another_chat_first() -> None:
 def test_not_valid_reply_says_a_linked_chat_can_send_the_list() -> None:
     """A used link sent again from a linked chat needs no new link."""
     assert "If this chat is already linked, send /list." in INVALID_LINK_REPLY
+
+
+def test_help_says_deleting_the_account_deletes_the_medications() -> None:
+    """The person reads that the medications go with the account."""
+    assert "this also deletes your medications" in HELP_REPLY
+
+
+def test_help_says_deleting_the_account_deletes_the_telegram_link() -> None:
+    """The person reads that the Telegram link goes with the account."""
+    assert "your Telegram link" in HELP_REPLY
+
+
+def test_help_says_deleting_the_account_cannot_be_undone() -> None:
+    """The person reads that a deleted account does not come back."""
+    assert "It cannot be undone." in HELP_REPLY

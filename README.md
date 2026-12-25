@@ -277,8 +277,8 @@ environment only.
    then choose **Start**. The bot answers "Your account is linked."
 3. **Send `/list`** — the medications in use, by name, with concentration
    and form. Suspended medications do not appear.
-4. **Send `/help`** — what the bot does and how to unlink. Any other message
-   gets the same answer.
+4. **Send `/help`** — what the bot does, how to unlink and how to delete the
+   account. Any other message gets the same answer.
 
 Good to know:
 
