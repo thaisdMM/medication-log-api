@@ -12,6 +12,7 @@ LINK_CODE_MINUTES = LINK_CODE_LIFETIME // timedelta(minutes=1)
 WEB_APP_ADDRESS = "https://medication-log-web.thaisdmm.workers.dev"
 HOME_PAGE = f"{WEB_APP_ADDRESS}/"
 TELEGRAM_PAGE = f"{WEB_APP_ADDRESS}/telegram"
+ACCOUNT_SETTINGS_PAGE = f"{WEB_APP_ADDRESS}/account-settings"
 LINKED_REPLY = "Your account is linked. Send /list to see your medications in use."
 INVALID_LINK_REPLY = (
     "This link is not valid.\n"
@@ -38,7 +39,13 @@ HELP_REPLY = (
     f"medications page: {HOME_PAGE}\n"
     "\n"
     "Unlink this chat\n"
-    f"- Tap Unlink on the Telegram page: {TELEGRAM_PAGE}"
+    f"- Tap Unlink on the Telegram page: {TELEGRAM_PAGE}\n"
+    "\n"
+    "Delete your account\n"
+    "- Tap Delete account on the account settings page: "
+    f"{ACCOUNT_SETTINGS_PAGE}\n"
+    "- Note: this also deletes your medications and your Telegram link. "
+    "It cannot be undone."
 )
 EMPTY_LIST_REPLY = (
     "You have no medications in use.\n"
