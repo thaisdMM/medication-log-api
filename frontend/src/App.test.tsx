@@ -212,3 +212,63 @@ test("opens the sign-up page at its address", () => {
     screen.getByRole("button", { name: texts.createAccount }),
   ).toBeInTheDocument();
 });
+
+test.each([
+  ["saving a new medication", "/medications/new", "button", texts.save],
+  ["cancelling a new medication", "/medications/new", "button", texts.cancel],
+  ["saving a changed medication", "/medications/1/edit", "button", texts.save],
+  ["cancelling a change", "/medications/1/edit", "button", texts.cancel],
+  ["leaving the Telegram page", "/telegram", "link", texts.backToMedications],
+  [
+    "leaving the account settings",
+    "/account-settings",
+    "link",
+    texts.backToMedications,
+  ],
+  [
+    "leaving a medication that cannot be loaded",
+    "/medications/2/edit",
+    "link",
+    texts.backToMedications,
+  ],
+])(
+  "moves the keyboard to the title of the list after %s",
+  async (_case, address, role, name) => {
+    saveToken("abc123");
+    answerApi({
+      "https://api.test/api/medications/2/": apiAnswer(404, {
+        detail: "No Medication matches the given query.",
+      }),
+    });
+    openAddress(address);
+    const user = userEvent.setup();
+    if (address === "/medications/new") {
+      await user.type(screen.getByLabelText(texts.nameRequired), "Dipirona");
+    }
+
+    await user.click(await screen.findByRole(role, { name }));
+    await screen.findByText(texts.noMedicationsYet);
+
+    expect(
+      screen.getByRole("heading", { name: texts.yourMedications }),
+    ).toHaveFocus();
+  },
+);
+
+test("leaves the keyboard at the start of the page when the site is opened", async () => {
+  saveToken("abc123");
+
+  openAddress("/");
+  await screen.findByText(texts.noMedicationsYet);
+
+  expect(document.body).toHaveFocus();
+});
+
+test("leaves the keyboard at the start of the page after logging in", async () => {
+  openAddress("/");
+
+  await logIn();
+  await screen.findByText(texts.noMedicationsYet);
+
+  expect(document.body).toHaveFocus();
+});
