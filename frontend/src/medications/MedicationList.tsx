@@ -1,8 +1,10 @@
 import type { TFunction } from "i18next";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { generatePath } from "react-router";
 import { Confirmation } from "../forms/Confirmation.tsx";
+import { useConfirmation } from "../forms/useConfirmation.ts";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { ButtonPair } from "../layout/ButtonPair.tsx";
@@ -26,7 +28,12 @@ type MedicationItemProps = { medication: Medication; onDeleted: () => void };
 
 function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
   const { t } = useTranslation();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const {
+    isConfirming,
+    openConfirmation,
+    cancelConfirmation,
+    buttonThatOpensConfirmation,
+  } = useConfirmation();
   const id = String(medication.id);
 
   return (
@@ -43,7 +50,7 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
             confirmingLabel={t("deleting")}
             confirm={() => deleteMedication(id)}
             onConfirmed={onDeleted}
-            onCancel={() => setIsConfirming(false)}
+            onCancel={cancelConfirmation}
           />
         ) : (
           <ButtonPair>
@@ -54,9 +61,10 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
               {t("edit")}
             </ButtonLink>
             <Button
+              ref={buttonThatOpensConfirmation}
               type="button"
               variant="secondary"
-              onClick={() => setIsConfirming(true)}
+              onClick={openConfirmation}
             >
               {t("delete")}
             </Button>
@@ -67,12 +75,23 @@ function MedicationItem({ medication, onDeleted }: MedicationItemProps) {
   );
 }
 
-export function MedicationList({ medications }: { medications: Medication[] }) {
+type MedicationListProps = {
+  medications: Medication[];
+  onDeleted: () => void;
+};
+
+export function MedicationList({
+  medications,
+  onDeleted,
+}: MedicationListProps) {
   const { t } = useTranslation();
   const [listed, setListed] = useState(medications);
 
   function takeOff(id: number) {
-    setListed((current) => current.filter((each) => each.id !== id));
+    flushSync(() =>
+      setListed((current) => current.filter((each) => each.id !== id)),
+    );
+    onDeleted();
   }
 
   if (listed.length === 0) {

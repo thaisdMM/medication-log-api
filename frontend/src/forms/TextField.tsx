@@ -1,4 +1,4 @@
-import { type ChangeEventHandler, useState } from "react";
+import { type ChangeEventHandler, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../layout/Button.tsx";
 import { FieldErrors } from "./FieldErrors.tsx";
@@ -15,6 +15,7 @@ type TextFieldProps = {
   rules?: string[];
   onChange?: ChangeEventHandler<HTMLInputElement>;
   errors?: string[];
+  ref?: Ref<HTMLInputElement>;
 };
 
 export function TextField({
@@ -28,6 +29,7 @@ export function TextField({
   rules = [],
   onChange,
   errors = [],
+  ref,
 }: TextFieldProps) {
   const { t } = useTranslation();
   const [isPasswordShown, setIsPasswordShown] = useState(false);
@@ -53,6 +55,7 @@ export function TextField({
         </ul>
       )}
       <input
+        ref={ref}
         id={name}
         name={name}
         type={isPassword && isPasswordShown ? "text" : type}

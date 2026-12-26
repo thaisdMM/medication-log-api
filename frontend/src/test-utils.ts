@@ -44,6 +44,22 @@ export const noContent: Answer = () =>
 export const neverAnswers: Answer = () =>
   new Promise<Response>(() => undefined);
 
+export function losingFocus(answer: Answer): Answer {
+  return () => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    return answer();
+  };
+}
+
+export function movingFocusTo(element: HTMLElement, answer: Answer): Answer {
+  return () => {
+    element.focus();
+    return answer();
+  };
+}
+
 export function answerByAddress(
   fetchMock: FetchMock,
   answers: Record<string, Answer>,

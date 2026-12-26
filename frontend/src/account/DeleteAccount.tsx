@@ -1,8 +1,16 @@
-import { type FormEvent, type MouseEvent, useId, useState } from "react";
+import {
+  type FormEvent,
+  type MouseEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/client.ts";
 import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLoginAfter.ts";
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
+import { ConfirmationQuestion } from "../forms/ConfirmationQuestion.tsx";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
 import {
   type FormErrors,
@@ -10,9 +18,11 @@ import {
   NO_ERRORS,
 } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
+import { useConfirmation } from "../forms/useConfirmation.ts";
 import { Button } from "../layout/Button.tsx";
 import { ButtonPair } from "../layout/ButtonPair.tsx";
 import { Card } from "../layout/Card.tsx";
+import { moveLostFocusTo } from "../layout/focus.ts";
 import { deleteAccount } from "./account.ts";
 
 const SHOWN_FIELDS = ["password"];
@@ -38,6 +48,8 @@ function PasswordConfirmation({
   const { t } = useTranslation();
   const forgetTokenAndOpenLoginAfter = useForgetTokenAndOpenLoginAfter();
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
+  const passwordField = useRef<HTMLInputElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
   const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
 
   async function sendPassword(event: FormEvent<HTMLFormElement>) {
@@ -58,8 +70,21 @@ function PasswordConfirmation({
       const unexpectedMessage = t(
         isAnswered ? "unexpectedError" : "deletionNotConfirmed",
       );
-      setErrors(formErrorsFrom(error, SHOWN_FIELDS, unexpectedMessage));
-      setIsDeleting(false);
+      const failure = formErrorsFrom(error, SHOWN_FIELDS, unexpectedMessage);
+      flushSync(() => {
+        setErrors(failure);
+        setIsDeleting(false);
+      });
+      const isPasswordRefused = failure.fields.password !== undefined;
+      const isFocusOnConfirmButton =
+        document.activeElement === confirmButton.current;
+      if (isPasswordRefused && isFocusOnConfirmButton) {
+        passwordField.current?.focus();
+      } else {
+        moveLostFocusTo(
+          isPasswordRefused ? passwordField.current : confirmButton.current,
+        );
+      }
     }
   }
 
@@ -69,9 +94,10 @@ function PasswordConfirmation({
       noValidate
       className="flex w-full flex-col gap-4"
     >
-      <p>{t("deleteAccountQuestion")}</p>
+      <ConfirmationQuestion>{t("deleteAccountQuestion")}</ConfirmationQuestion>
       <ErrorMessages messages={errors.form} />
       <TextField
+        ref={passwordField}
         name="password"
         label={t("password")}
         type="password"
@@ -80,6 +106,7 @@ function PasswordConfirmation({
       />
       <ButtonPair>
         <Button
+          ref={confirmButton}
           type="submit"
           size="small"
           onClick={ignoreSecondOfDoubleClick}
@@ -104,7 +131,12 @@ function PasswordConfirmation({
 export function DeleteAccount({ isDeleting, setIsDeleting }: DeletionProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const {
+    isConfirming,
+    openConfirmation,
+    cancelConfirmation,
+    buttonThatOpensConfirmation,
+  } = useConfirmation();
 
   return (
     <Card titleId={titleId}>
@@ -116,13 +148,14 @@ export function DeleteAccount({ isDeleting, setIsDeleting }: DeletionProps) {
         <PasswordConfirmation
           isDeleting={isDeleting}
           setIsDeleting={setIsDeleting}
-          onCancel={() => setIsConfirming(false)}
+          onCancel={cancelConfirmation}
         />
       ) : (
         <Button
+          ref={buttonThatOpensConfirmation}
           type="button"
           variant="secondary"
-          onClick={() => setIsConfirming(true)}
+          onClick={openConfirmation}
         >
           {t("deleteAccount")}
         </Button>

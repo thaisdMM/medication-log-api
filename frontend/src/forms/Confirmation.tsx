@@ -1,9 +1,12 @@
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { errorMessagesFrom } from "../api/errorMessages.ts";
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { Button } from "../layout/Button.tsx";
 import { ButtonPair } from "../layout/ButtonPair.tsx";
+import { moveLostFocusTo } from "../layout/focus.ts";
+import { ConfirmationQuestion } from "./ConfirmationQuestion.tsx";
 import { ErrorMessages } from "./ErrorMessages.tsx";
 
 type ConfirmationProps = {
@@ -25,6 +28,7 @@ export function Confirmation({
 }: ConfirmationProps) {
   const { t } = useTranslation();
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
+  const confirmButton = useRef<HTMLButtonElement>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
 
@@ -41,8 +45,11 @@ export function Confirmation({
       if (openLoginIfTokenRefused(error)) {
         return;
       }
-      setErrors(errorMessagesFrom(error, t("unexpectedError")));
-      setSending(false);
+      flushSync(() => {
+        setErrors(errorMessagesFrom(error, t("unexpectedError")));
+        setSending(false);
+      });
+      moveLostFocusTo(confirmButton.current);
       return;
     }
     onConfirmed?.();
@@ -50,10 +57,11 @@ export function Confirmation({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <p>{question}</p>
+      <ConfirmationQuestion>{question}</ConfirmationQuestion>
       <ErrorMessages messages={errors} />
       <ButtonPair>
         <Button
+          ref={confirmButton}
           type="button"
           size="small"
           onClick={sendConfirmation}

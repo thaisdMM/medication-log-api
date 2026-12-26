@@ -17,7 +17,9 @@ import {
   apiAnswer,
   dipirona,
   jsonResponse,
+  losingFocus,
   medicationItem,
+  movingFocusTo,
   networkDown,
   neverAnswers,
   vitaminD,
@@ -39,7 +41,12 @@ function openList(medications: Medication[]) {
       <Routes>
         <Route
           path="/"
-          element={<MedicationList medications={medications} />}
+          element={
+            <MedicationList
+              medications={medications}
+              onDeleted={() => undefined}
+            />
+          }
         />
         <Route path="/medications/:id/edit" element={<EditPage />} />
         <Route path="/signup" element={<p>The sign-up page</p>} />
@@ -266,7 +273,15 @@ test("does not go back to the list from the login when the API refused the token
   const router = createMemoryRouter(
     [
       { path: "/signup", element: <p>The sign-up page</p> },
-      { path: "/", element: <MedicationList medications={[dipirona]} /> },
+      {
+        path: "/",
+        element: (
+          <MedicationList
+            medications={[dipirona]}
+            onDeleted={() => undefined}
+          />
+        ),
+      },
       { path: "/login", element: <p>The login page</p> },
     ],
     { initialEntries: ["/signup", "/"] },
@@ -295,4 +310,66 @@ test("stays on the page the person opened when the API refuses the token later",
   await act(async () => refuseToken());
 
   expect(screen.getByText("The sign-up page")).toBeInTheDocument();
+});
+
+test("moves the keyboard to the question when the confirmation opens", async () => {
+  openList([dipirona]);
+
+  await clickIn(dipirona, texts.delete);
+
+  expect(
+    screen.getByText(i18n.t("deleteQuestion", { name: dipirona.name })),
+  ).toHaveFocus();
+});
+
+test("deletes nothing when Enter is pressed again on the question", async () => {
+  openList([dipirona]);
+  (await medicationItem(dipirona.name))
+    .getByRole("button", { name: texts.delete })
+    .focus();
+
+  await userEvent.keyboard("{Enter}");
+  expect(
+    screen.getByText(i18n.t("deleteQuestion", { name: dipirona.name })),
+  ).toBeInTheDocument();
+
+  await userEvent.keyboard("{Enter}");
+
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("moves the keyboard back to the delete button of the medication when the person cancels", async () => {
+  openList([dipirona, vitaminD]);
+  await clickIn(vitaminD, texts.delete);
+
+  await clickIn(vitaminD, texts.cancel);
+
+  expect(
+    (await medicationItem(vitaminD.name)).getByRole("button", {
+      name: texts.delete,
+    }),
+  ).toHaveFocus();
+});
+
+test("moves the keyboard back to the confirm button when the medication is not deleted", async () => {
+  fetchMock.mockImplementation(losingFocus(networkDown));
+  openList([dipirona]);
+
+  await confirmDeletionOf(dipirona);
+  await screen.findByRole("alert");
+
+  expect(
+    screen.getByRole("button", { name: texts.confirmDelete }),
+  ).toHaveFocus();
+});
+
+test("leaves the keyboard where the person moved it when the medication is not deleted", async () => {
+  openList([dipirona]);
+  const link = screen.getByRole("link", { name: "Leave the list" });
+  fetchMock.mockImplementation(movingFocusTo(link, networkDown));
+
+  await confirmDeletionOf(dipirona);
+  await screen.findByRole("alert");
+
+  expect(link).toHaveFocus();
 });

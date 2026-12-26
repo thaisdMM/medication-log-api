@@ -9,6 +9,7 @@ import {
   type Answer,
   answerByAddress,
   apiAnswer,
+  losingFocus,
   networkDown,
   neverAnswers,
   noContent,
@@ -509,3 +510,78 @@ test.each(ACTIONS_THAT_OPEN_THE_LOGIN)(
     expect(screen.getByText("The home page")).toBeInTheDocument();
   },
 );
+
+test.each([
+  [texts.logOutEverywhere, texts.logOutEverywhereQuestion],
+  [texts.deleteAccount, texts.deleteAccountQuestion],
+])(
+  'moves the keyboard to the question when "%s" is pressed',
+  async (button, question) => {
+    openAccountSettings();
+
+    await click(button);
+
+    expect(screen.getByText(question)).toHaveFocus();
+  },
+);
+
+test.each([texts.logOutEverywhere, texts.deleteAccount])(
+  'moves the keyboard back to "%s" when the person cancels',
+  async (button) => {
+    openAccountSettings();
+    await click(button);
+
+    await click(texts.cancel);
+
+    expect(screen.getByRole("button", { name: button })).toHaveFocus();
+  },
+);
+
+test.each([
+  ["loses the focus", losingFocus],
+  ["keeps the focus", (answer: Answer) => answer],
+])(
+  "moves the keyboard to the password when it is wrong and the blocked button %s",
+  async (_case, inTheBrowser) => {
+    answerDeleteAccountWith(
+      inTheBrowser(apiAnswer(400, { password: [WRONG_PASSWORD_MESSAGE] })),
+    );
+
+    await confirmDeleteAccount();
+    await screen.findByText(WRONG_PASSWORD_MESSAGE);
+
+    expect(screen.getByLabelText(texts.password)).toHaveFocus();
+  },
+);
+
+test("moves the keyboard back to the confirm button when no answer comes to the deletion", async () => {
+  answerDeleteAccountWith(losingFocus(networkDown));
+
+  await confirmDeleteAccount();
+  await screen.findByRole("alert");
+
+  expect(
+    screen.getByRole("button", { name: texts.confirmDelete }),
+  ).toHaveFocus();
+});
+
+test("keeps the keyboard in the password when Enter sent it and no answer comes", async () => {
+  answerDeleteAccountWith(networkDown);
+  await fillInPasswordToDeleteAccount();
+
+  await userEvent.keyboard("{Enter}");
+  await screen.findByRole("alert");
+
+  expect(screen.getByLabelText(texts.password)).toHaveFocus();
+});
+
+test("moves the keyboard back to the confirm button when the log out on every device fails", async () => {
+  answerLogOutEverywhereWith(losingFocus(networkDown));
+
+  await confirmLogOutEverywhere();
+  await screen.findByRole("alert");
+
+  expect(
+    screen.getByRole("button", { name: texts.confirmLogOutEverywhere }),
+  ).toHaveFocus();
+});

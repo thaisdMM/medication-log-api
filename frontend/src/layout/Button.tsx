@@ -1,4 +1,5 @@
-import type { MouseEventHandler, ReactNode } from "react";
+import type { MouseEventHandler, ReactNode, Ref } from "react";
+import { FOCUS_STYLES } from "./focus.ts";
 
 const SIZE_STYLES = {
   large: "px-6 py-3 text-2xl",
@@ -14,8 +15,7 @@ const VARIANT_STYLES = {
 
 const DEFAULT_SIZES = { primary: "large", secondary: "small" } as const;
 
-const BASE_STYLES =
-  "cursor-pointer rounded-lg enabled:hover:shadow-md focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-800 disabled:cursor-not-allowed";
+const BASE_STYLES = `cursor-pointer rounded-lg enabled:hover:shadow-md ${FOCUS_STYLES} disabled:cursor-not-allowed`;
 
 export type ButtonVariant = keyof typeof VARIANT_STYLES;
 type ButtonSize = keyof typeof SIZE_STYLES;
@@ -49,6 +49,7 @@ type ButtonProps = {
   disabled?: boolean;
   waitingLabel?: string;
   isWaiting?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   "aria-controls"?: string;
 };
 
@@ -61,10 +62,12 @@ export function Button({
   disabled = false,
   waitingLabel,
   isWaiting = false,
+  ref,
   "aria-controls": ariaControls,
 }: ButtonProps) {
   return (
     <button
+      ref={ref}
       type={type}
       onClick={onClick}
       disabled={disabled || isWaiting}

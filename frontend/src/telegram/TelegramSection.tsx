@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Confirmation } from "../forms/Confirmation.tsx";
+import { useConfirmation } from "../forms/useConfirmation.ts";
 import { Button } from "../layout/Button.tsx";
 import { LinkRequest } from "./LinkRequest.tsx";
 import { unlinkTelegram } from "./telegramLink.ts";
@@ -9,7 +11,12 @@ type LinkedProps = { linkedAt: string; onUnlinked: () => void };
 
 function Linked({ linkedAt, onUnlinked }: LinkedProps) {
   const { t } = useTranslation();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const {
+    isConfirming,
+    openConfirmation,
+    cancelConfirmation,
+    buttonThatOpensConfirmation,
+  } = useConfirmation();
 
   return (
     <>
@@ -21,13 +28,14 @@ function Linked({ linkedAt, onUnlinked }: LinkedProps) {
           confirmingLabel={t("unlinking")}
           confirm={unlinkTelegram}
           onConfirmed={onUnlinked}
-          onCancel={() => setIsConfirming(false)}
+          onCancel={cancelConfirmation}
         />
       ) : (
         <Button
+          ref={buttonThatOpensConfirmation}
           type="button"
           variant="secondary"
-          onClick={() => setIsConfirming(true)}
+          onClick={openConfirmation}
         >
           {t("unlink")}
         </Button>
@@ -36,17 +44,28 @@ function Linked({ linkedAt, onUnlinked }: LinkedProps) {
   );
 }
 
-type TelegramSectionProps = { initialLinkedAt: string | null };
+type TelegramSectionProps = {
+  initialLinkedAt: string | null;
+  onUnlinked: () => void;
+};
 
-export function TelegramSection({ initialLinkedAt }: TelegramSectionProps) {
+export function TelegramSection({
+  initialLinkedAt,
+  onUnlinked,
+}: TelegramSectionProps) {
   const [linkedAt, setLinkedAt] = useState(initialLinkedAt);
+
+  function showUnlinked() {
+    flushSync(() => setLinkedAt(null));
+    onUnlinked();
+  }
 
   return (
     <div className="flex w-full flex-col items-start gap-4 rounded-lg border-2 border-slate-300 bg-white p-4 text-2xl text-slate-800">
       {linkedAt === null ? (
         <LinkRequest onLinked={setLinkedAt} />
       ) : (
-        <Linked linkedAt={linkedAt} onUnlinked={() => setLinkedAt(null)} />
+        <Linked linkedAt={linkedAt} onUnlinked={showUnlinked} />
       )}
     </div>
   );
