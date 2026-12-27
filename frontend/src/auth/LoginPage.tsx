@@ -2,11 +2,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
-import {
-  type FormErrors,
-  formErrorsFrom,
-  NO_ERRORS,
-} from "../forms/formErrors.ts";
+import { formErrorsFrom } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
 import { Button } from "../layout/Button.tsx";
 import { Page } from "../layout/Page.tsx";
@@ -30,8 +26,9 @@ export function LoginPage() {
   const state = useLocation().state as LoginState;
   const [notice, setNotice] = useState(state?.notice ?? null);
   const [returnTo] = useState(state?.returnTo ?? PATHS.home);
-  const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
+  const [failure, setFailure] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
+  const errors = formErrorsFrom(failure, SHOWN_FIELDS, t("unexpectedError"));
 
   useEffect(() => {
     if (state !== null) {
@@ -47,7 +44,7 @@ export function LoginPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setNotice(null);
-    setErrors(NO_ERRORS);
+    setFailure(null);
     setSending(true);
     try {
       await logIn({
@@ -56,13 +53,13 @@ export function LoginPage() {
       });
       navigate(returnTo, { replace: true });
     } catch (error) {
-      setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
+      setFailure(error);
       setSending(false);
     }
   }
 
   return (
-    <Page>
+    <Page hasLanguageSwitch>
       <form
         onSubmit={sendLogin}
         noValidate

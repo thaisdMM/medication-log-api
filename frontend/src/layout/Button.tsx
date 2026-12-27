@@ -50,7 +50,9 @@ type ButtonProps = {
   waitingLabel?: string;
   isWaiting?: boolean;
   ref?: Ref<HTMLButtonElement>;
+  lang?: string;
   "aria-controls"?: string;
+  "aria-pressed"?: boolean;
 };
 
 export function Button({
@@ -63,7 +65,9 @@ export function Button({
   waitingLabel,
   isWaiting = false,
   ref,
+  lang,
   "aria-controls": ariaControls,
+  "aria-pressed": ariaPressed,
 }: ButtonProps) {
   return (
     <button
@@ -71,7 +75,9 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled || isWaiting}
+      lang={lang}
       aria-controls={ariaControls}
+      aria-pressed={ariaPressed}
       className={buttonStyles(variant, size)}
     >
       {waitingLabel === undefined ? (

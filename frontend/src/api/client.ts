@@ -1,5 +1,6 @@
 import { clearToken, readToken } from "../auth/tokenStorage.ts";
 import { API_URL } from "../config.ts";
+import i18n from "../i18n/index.ts";
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -26,7 +27,10 @@ export class ApiError extends Error {
 }
 
 function buildHeaders(token: string | null, hasBody: boolean) {
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers({
+    Accept: "application/json",
+    "Accept-Language": i18n.language,
+  });
   if (hasBody) {
     headers.set("Content-Type", "application/json");
   }

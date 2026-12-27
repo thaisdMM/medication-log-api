@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readToken, saveToken } from "../auth/tokenStorage.ts";
+import i18n from "../i18n/index.ts";
 import { jsonResponse } from "../test-utils.ts";
 import { ApiError, apiRequest } from "./client.ts";
 
@@ -39,6 +40,20 @@ test("sends no authorization header when no token is saved", async () => {
   await apiRequest("/api/users/me/");
 
   expect(sentRequest().headers.has("Authorization")).toBe(false);
+});
+
+test("asks the API for the language of the screen", async () => {
+  await apiRequest("/api/users/me/");
+
+  expect(sentRequest().headers.get("Accept-Language")).toBe("en");
+});
+
+test("asks the API for the new language after the language changes", async () => {
+  await i18n.changeLanguage("pt-BR");
+
+  await apiRequest("/api/users/me/");
+
+  expect(sentRequest().headers.get("Accept-Language")).toBe("pt-BR");
 });
 
 test("sends the body as JSON", async () => {
