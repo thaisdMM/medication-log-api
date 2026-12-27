@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { resources } from "../i18n/resources.ts";
+import { LANGUAGES, resources } from "../i18n/resources.ts";
 import { networkDown } from "../test-utils.ts";
 import { ServerWakeUp } from "./ServerWakeUp.tsx";
 import { CHECK_INTERVAL_MS, WAIT_LIMIT_MS } from "./waitForServer.ts";
@@ -51,6 +51,15 @@ test("shows the waiting message while the server does not answer", async () => {
 
   expect(screen.getByText(texts.serverStarting)).toBeInTheDocument();
   expect(screen.queryByText("The page")).not.toBeInTheDocument();
+});
+
+test("offers no change of language while the server starts", async () => {
+  renderWakeUp();
+  await wait(0);
+
+  for (const { name } of LANGUAGES) {
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  }
 });
 
 test("asks the server again after a short pause", async () => {

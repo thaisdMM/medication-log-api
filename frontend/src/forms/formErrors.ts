@@ -57,6 +57,9 @@ export function formErrorsFrom(
   shownFields: readonly string[],
   unexpectedMessage: string,
 ) {
+  if (error === null) {
+    return NO_ERRORS;
+  }
   const errors =
     error instanceof ApiError ? errorsInBody(error, shownFields) : null;
   return errors ?? formError(unexpectedMessage);

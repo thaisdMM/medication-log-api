@@ -194,6 +194,15 @@ test("shows a message when the link cannot be loaded", async () => {
   );
 });
 
+test("writes the date of the link in the language of the screen", async () => {
+  await i18n.changeLanguage("pt-BR");
+  answers.GET = linked;
+
+  openTelegramPage();
+
+  expect(await screen.findByText(/14 de dezembro de 2026/)).toBeInTheDocument();
+});
+
 test("loads the link again when the person tries again", async () => {
   answers.GET = networkDown;
   openTelegramPage();

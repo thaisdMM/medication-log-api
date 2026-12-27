@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLoginAfter.ts";
 import { Confirmation } from "../forms/Confirmation.tsx";
 import { useConfirmation } from "../forms/useConfirmation.ts";
+import { LanguageSwitch } from "../i18n/LanguageSwitch.tsx";
 import { Button } from "../layout/Button.tsx";
 import { ButtonLink } from "../layout/ButtonLink.tsx";
 import { Card } from "../layout/Card.tsx";
@@ -10,6 +11,20 @@ import { PageWithTopBar } from "../layout/PageWithTopBar.tsx";
 import { PATHS } from "../paths.ts";
 import { logOutEverywhere } from "./account.ts";
 import { DeleteAccount } from "./DeleteAccount.tsx";
+
+function LanguageCard() {
+  const { t } = useTranslation();
+  const titleId = useId();
+
+  return (
+    <Card titleId={titleId}>
+      <h3 id={titleId} className="text-2xl font-bold">
+        {t("language")}
+      </h3>
+      <LanguageSwitch />
+    </Card>
+  );
+}
 
 function LogOutEverywhere() {
   const { t } = useTranslation();
@@ -61,6 +76,7 @@ export function AccountSettingsPage() {
 
   return (
     <PageWithTopBar title={t("accountSettings")}>
+      <LanguageCard />
       <LogOutEverywhere />
       <DeleteAccount isDeleting={isDeleting} setIsDeleting={setIsDeleting} />
       {isDeleting ? (

@@ -2,11 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
-import {
-  type FormErrors,
-  formErrorsFrom,
-  NO_ERRORS,
-} from "../forms/formErrors.ts";
+import { formErrorsFrom } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
 import { Button } from "../layout/Button.tsx";
 import { Page } from "../layout/Page.tsx";
@@ -22,8 +18,9 @@ const ACCOUNT_CREATED: LoginState = { notice: "accountCreated" };
 export function SignUpPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
+  const [failure, setFailure] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
+  const errors = formErrorsFrom(failure, SHOWN_FIELDS, t("unexpectedError"));
 
   if (readToken() !== null) {
     return <Navigate to={PATHS.home} replace />;
@@ -36,12 +33,12 @@ export function SignUpPage() {
       email: String(form.get("email")),
       password: String(form.get("password")),
     };
-    setErrors(NO_ERRORS);
+    setFailure(null);
     setSending(true);
     try {
       await createAccount({ ...credentials, name: String(form.get("name")) });
     } catch (error) {
-      setErrors(formErrorsFrom(error, SHOWN_FIELDS, t("unexpectedError")));
+      setFailure(error);
       setSending(false);
       return;
     }
@@ -54,7 +51,7 @@ export function SignUpPage() {
   }
 
   return (
-    <Page>
+    <Page hasLanguageSwitch>
       <form
         onSubmit={sendSignUp}
         noValidate

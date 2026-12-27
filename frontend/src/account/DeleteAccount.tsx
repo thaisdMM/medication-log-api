@@ -12,11 +12,7 @@ import { useForgetTokenAndOpenLoginAfter } from "../auth/useForgetTokenAndOpenLo
 import { useOpenLoginIfTokenRefused } from "../auth/useOpenLoginIfTokenRefused.ts";
 import { ConfirmationQuestion } from "../forms/ConfirmationQuestion.tsx";
 import { ErrorMessages } from "../forms/ErrorMessages.tsx";
-import {
-  type FormErrors,
-  formErrorsFrom,
-  NO_ERRORS,
-} from "../forms/formErrors.ts";
+import { formErrorsFrom } from "../forms/formErrors.ts";
 import { TextField } from "../forms/TextField.tsx";
 import { useConfirmation } from "../forms/useConfirmation.ts";
 import { Button } from "../layout/Button.tsx";
@@ -50,12 +46,21 @@ function PasswordConfirmation({
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const passwordField = useRef<HTMLInputElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
-  const [errors, setErrors] = useState<FormErrors>(NO_ERRORS);
+  const [failure, setFailure] = useState<unknown>(null);
+  const errors = errorsFrom(failure);
+
+  function errorsFrom(error: unknown) {
+    const isAnswered = error instanceof ApiError;
+    const unexpectedMessage = t(
+      isAnswered ? "unexpectedError" : "deletionNotConfirmed",
+    );
+    return formErrorsFrom(error, SHOWN_FIELDS, unexpectedMessage);
+  }
 
   async function sendPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const password = String(new FormData(event.currentTarget).get("password"));
-    setErrors(NO_ERRORS);
+    setFailure(null);
     setIsDeleting(true);
     try {
       await forgetTokenAndOpenLoginAfter(
@@ -66,16 +71,11 @@ function PasswordConfirmation({
       if (openLoginIfTokenRefused(error)) {
         return;
       }
-      const isAnswered = error instanceof ApiError;
-      const unexpectedMessage = t(
-        isAnswered ? "unexpectedError" : "deletionNotConfirmed",
-      );
-      const failure = formErrorsFrom(error, SHOWN_FIELDS, unexpectedMessage);
       flushSync(() => {
-        setErrors(failure);
+        setFailure(error);
         setIsDeleting(false);
       });
-      const isPasswordRefused = failure.fields.password !== undefined;
+      const isPasswordRefused = errorsFrom(error).fields.password !== undefined;
       const isFocusOnConfirmButton =
         document.activeElement === confirmButton.current;
       if (isPasswordRefused && isFocusOnConfirmButton) {

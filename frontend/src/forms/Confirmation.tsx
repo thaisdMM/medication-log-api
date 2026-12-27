@@ -29,7 +29,7 @@ export function Confirmation({
   const { t } = useTranslation();
   const openLoginIfTokenRefused = useOpenLoginIfTokenRefused();
   const confirmButton = useRef<HTMLButtonElement>(null);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [failure, setFailure] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
 
   async function sendConfirmation(event: MouseEvent) {
@@ -37,7 +37,7 @@ export function Confirmation({
     if (isSecondOfDoubleClick) {
       return;
     }
-    setErrors([]);
+    setFailure(null);
     setSending(true);
     try {
       await confirm();
@@ -46,7 +46,7 @@ export function Confirmation({
         return;
       }
       flushSync(() => {
-        setErrors(errorMessagesFrom(error, t("unexpectedError")));
+        setFailure(error);
         setSending(false);
       });
       moveLostFocusTo(confirmButton.current);
@@ -58,7 +58,9 @@ export function Confirmation({
   return (
     <div className="flex w-full flex-col gap-4">
       <ConfirmationQuestion>{question}</ConfirmationQuestion>
-      <ErrorMessages messages={errors} />
+      <ErrorMessages
+        messages={errorMessagesFrom(failure, t("unexpectedError"))}
+      />
       <ButtonPair>
         <Button
           ref={confirmButton}
