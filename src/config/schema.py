@@ -1,7 +1,8 @@
-"""Clean-up applied to the API schema before it is served."""
+"""How the API schema is built and cleaned up before it is served."""
 
 from typing import Any
 
+from django.utils import translation
 from drf_spectacular.generators import SchemaGenerator
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse
 from rest_framework import serializers
@@ -12,6 +13,28 @@ FIELD_ERRORS_SCHEMA = {
     "type": "object",
     "additionalProperties": {"type": "array", "items": {"type": "string"}},
 }
+
+
+class EnglishSchemaGenerator(SchemaGenerator):
+    """Build the API schema in English, whatever language the request asks for."""
+
+    def get_schema(
+        self, request: Request | None = None, public: bool = False
+    ) -> dict[str, Any]:
+        """Return the API schema.
+
+        Args:
+            request: The request for the schema, when served over HTTP.
+            public: Whether the schema ignores the requester's permissions.
+
+        Returns:
+            dict[str, Any]: The schema, with every text in English.
+        """
+        with translation.override("en"):
+            schema: dict[str, Any] = super().get_schema(  # type: ignore[no-untyped-call]
+                request, public
+            )
+        return schema
 
 
 def strip_docstring_sections(

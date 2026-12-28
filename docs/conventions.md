@@ -58,6 +58,22 @@ code. Tests follow the rule under Tests.
   message from Django or a library is written out as the real response writes
   it.
 
+### Texts in Portuguese
+
+- A message the API or the bot sends is a constant in English, marked with
+  `gettext_lazy`. Its Portuguese version is only in
+  `src/locale/pt_BR/LC_MESSAGES/django.po`.
+- To change the Portuguese text, edit its `msgstr`. To change the English one,
+  edit the constant and its `msgid`, which must be equal.
+- After any change, compile, and commit `django.po` and `django.mo` together:
+  `cd src && uv run python manage.py compilemessages -l pt_BR`. It needs GNU
+  gettext installed.
+- New entries are written by hand. `makemessages` disables the entries that
+  replace a translation of Django or Django REST framework, because their
+  texts are not in this project's code.
+- The bot names buttons and pages of the web interface: a name changed in
+  `frontend/src/i18n/resources.ts` changes in the bot too.
+
 ### Frontend
 
 - The type-hint and docstring rules above apply to the Python code. The

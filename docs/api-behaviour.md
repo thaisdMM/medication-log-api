@@ -35,6 +35,16 @@ A request the API refuses for its content answers 400 with a message saying
 what is wrong — never 500. This includes a duplicate the database refuses
 (ADR 0008).
 
+## Language of the messages
+
+The messages follow the `Accept-Language` header: Portuguese of any country is
+answered in Brazilian Portuguese; any other language, or none, in English.
+Status codes, field names and values such as `in_use` do not change. The API
+schema is always in English.
+
+The bot follows the language Telegram informs with each message, by the same
+rule.
+
 ## Neutral response to an unknown email on invitation
 
 Inviting an email answers the same thing whether or not an account has that

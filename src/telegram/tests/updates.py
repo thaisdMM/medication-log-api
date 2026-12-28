@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.test import Client
+from django.utils.functional import Promise
 
 WEBHOOK_URL = "/api/telegram/webhook/"
 CHAT_ID = 123456789
@@ -10,7 +11,10 @@ GROUP_CHAT_ID = -100123456789
 
 
 def message_update(
-    text: str | None, chat_type: str = "private", chat_id: int = CHAT_ID
+    text: str | None,
+    chat_type: str = "private",
+    chat_id: int = CHAT_ID,
+    sender: Any = None,
 ) -> dict[str, Any]:
     """Build an update carrying a message, shaped as Telegram delivers it."""
     message: dict[str, Any] = {
@@ -20,12 +24,24 @@ def message_update(
     }
     if text is not None:
         message["text"] = text
+    if sender is not None:
+        message["from"] = sender
     return {"update_id": 1, "message": message}
 
 
-def reply_to(chat_id: int, text: str) -> dict[str, Any]:
+def sender_using(language: Any) -> dict[str, Any]:
+    """Build the sender of a message, with the language Telegram tells."""
+    return {
+        "id": CHAT_ID,
+        "is_bot": False,
+        "first_name": "Ana",
+        "language_code": language,
+    }
+
+
+def reply_to(chat_id: int, text: str | Promise) -> dict[str, Any]:
     """The message the webhook response asks Telegram to send."""
-    return {"method": "sendMessage", "chat_id": chat_id, "text": text}
+    return {"method": "sendMessage", "chat_id": chat_id, "text": str(text)}
 
 
 def send(client: Client, secret_header: dict[str, str], update: Any) -> Any:

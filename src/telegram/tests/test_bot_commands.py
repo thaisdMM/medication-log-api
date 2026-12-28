@@ -7,6 +7,7 @@ from medications.models import Medication, MedicationState
 from telegram.bot import (
     EMPTY_LIST_REPLY,
     HELP_REPLY,
+    HOME_PAGE,
     LIST_CUT_LINE,
     LIST_TITLE,
     NOT_LINKED_REPLY,
@@ -28,7 +29,7 @@ LONG_NAMES = [letter * LONG_NAME_LENGTH for letter in "abcdefghijklmnop"]
 
 def list_reply(*lines: str) -> str:
     """The list reply holding these lines under its title."""
-    return "\n".join([LIST_TITLE, *lines])
+    return "\n".join([str(LIST_TITLE), *lines])
 
 
 def record_in_use(account: User, names: list[str]) -> list[str]:
@@ -247,7 +248,7 @@ def test_list_cut_keeps_as_many_medications_as_fit_and_counts_the_rest(
     response = send(client, secret_header, message_update("/list"))
 
     assert response.json()["text"] == list_reply(
-        *lines[:15], LIST_CUT_LINE.format(count=2)
+        *lines[:15], LIST_CUT_LINE.format(count=2, home_page=HOME_PAGE)
     )
 
 
