@@ -41,8 +41,8 @@ through CI, before the next one starts.
 
 | | |
 |---|---|
-| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, medications, the Telegram link, account settings and a waiting screen while the API wakes up |
-| **Next** | The interface in Portuguese |
+| **Done** | Tooling and CI, production deploy, custom user model, registration, token login, current user endpoint, logout, interactive API documentation, medication records owned per account, account deletion, a verification walkthrough that ends in another account's `404`, a Telegram bot that answers with the linked account's medications in use, a web interface on Cloudflare Workers with sign-up, login, medications, the Telegram link, account settings and a waiting screen while the API wakes up, and the interface, the error messages and the bot in Portuguese and English |
+| **Next** | New images of the web interface and of the bot in this README |
 
 The full plan and the reasons for its order are in the
 [roadmap](docs/task-slices/0001-roadmap.md).
@@ -283,6 +283,8 @@ environment only.
 Good to know:
 
 - The bot answers private chats only, never groups.
+- It answers in Portuguese when Telegram is in Portuguese, and in English
+  otherwise.
 - One chat for one account: a new link replaces the old one.
 - Logging out does not unlink the chat. **Unlink** on the Telegram page or
   deleting the account does.

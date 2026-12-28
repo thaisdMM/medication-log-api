@@ -227,7 +227,9 @@ def test_duplicate_saved_after_validation_is_refused_on_create(
     with pytest.raises(ValidationError) as error:
         MedicationSerializer().create({**medication_data, "owner": owner})
 
-    assert error.value.detail == {"non_field_errors": [DUPLICATE_MEDICATION_MESSAGE]}
+    assert error.value.detail == {
+        "non_field_errors": [str(DUPLICATE_MEDICATION_MESSAGE)]
+    }
     assert Medication.objects.count() == 1
 
 
@@ -243,6 +245,8 @@ def test_duplicate_saved_after_validation_is_refused_on_update(
     with pytest.raises(ValidationError) as error:
         MedicationSerializer().update(medication, {"form": "tablet"})
 
-    assert error.value.detail == {"non_field_errors": [DUPLICATE_MEDICATION_MESSAGE]}
+    assert error.value.detail == {
+        "non_field_errors": [str(DUPLICATE_MEDICATION_MESSAGE)]
+    }
     medication.refresh_from_db()
     assert medication.form == "capsule"

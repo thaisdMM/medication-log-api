@@ -4,6 +4,8 @@ from http import HTTPStatus
 
 from django.conf import settings
 from django.db import transaction
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework.exceptions import APIException, NotFound
 from rest_framework.request import Request
@@ -17,8 +19,8 @@ from telegram.permissions import HasTelegramWebhookSecret
 from telegram.serializers import TelegramLinkCodeSerializer, TelegramLinkSerializer
 from users.models import User
 
-LINK_NOT_FOUND_MESSAGE = "No Telegram link for this account."
-BOT_NOT_CONFIGURED_MESSAGE = "The Telegram bot is not configured."
+LINK_NOT_FOUND_MESSAGE = _("No Telegram link for this account.")
+BOT_NOT_CONFIGURED_MESSAGE = _("The Telegram bot is not configured.")
 
 LINK_NOT_FOUND = OpenApiResponse(
     ErrorDetailSerializer,
@@ -96,21 +98,17 @@ class TelegramWebhookView(APIView):
             request: The update Telegram delivers.
 
         Returns:
-            Response: 200 asking Telegram to send the reply to the chat; 200
-                with an empty body for any update that is not a message sent
-                in a private chat.
+            Response: 200 asking Telegram to send the reply to the chat, in the
+                language of the person who sent the message; 200 with an empty
+                body for any update that is not a message sent in a private chat.
         """
         message = private_message(request.data)
         if message is None:
             return Response()
-        chat_id, text = message
-        return Response(
-            {
-                "method": "sendMessage",
-                "chat_id": chat_id,
-                "text": answer_message(chat_id, text),
-            }
-        )
+        chat_id, text, language = message
+        with translation.override(language):
+            reply = answer_message(chat_id, text)
+        return Response({"method": "sendMessage", "chat_id": chat_id, "text": reply})
 
 
 class TelegramLinkView(APIView):
@@ -199,7 +197,9 @@ class TelegramLinkView(APIView):
         account = requesting_account(request)
         with transaction.atomic():
             TelegramLinkCode.objects.filter(account=account).delete()
-            deleted, _ = TelegramLink.objects.filter(account=account).delete()
+            deleted, _deleted_by_model = TelegramLink.objects.filter(
+                account=account
+            ).delete()
         if not deleted:
             raise NotFound(LINK_NOT_FOUND_MESSAGE)
         return Response(status=HTTPStatus.NO_CONTENT)

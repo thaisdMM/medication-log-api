@@ -6,10 +6,11 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, QuerySet
 from django.db.models.functions import Collate, Lower
+from django.utils.translation import gettext_lazy as _
 
 from users.models import User
 
-DUPLICATE_MEDICATION_MESSAGE = (
+DUPLICATE_MEDICATION_MESSAGE = _(
     "You already have this medication with the same concentration and form."
 )
 

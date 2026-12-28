@@ -3,11 +3,13 @@
 from http import HTTPStatus
 
 from django.http import HttpRequest, JsonResponse
+from django.utils.functional import Promise
+from django.utils.translation import gettext_lazy as _
 
-BAD_REQUEST_MESSAGE = "Bad request."
-PERMISSION_DENIED_MESSAGE = "You do not have permission to perform this action."
-NOT_FOUND_MESSAGE = "Not found."
-SERVER_ERROR_MESSAGE = "A server error occurred."
+BAD_REQUEST_MESSAGE = _("Bad request.")
+PERMISSION_DENIED_MESSAGE = _("You do not have permission to perform this action.")
+NOT_FOUND_MESSAGE = _("Not found.")
+SERVER_ERROR_MESSAGE = _("A server error occurred.")
 
 
 class JsonErrorHandler:
@@ -18,7 +20,7 @@ class JsonErrorHandler:
         message: The message sent under detail.
     """
 
-    def __init__(self, status: HTTPStatus, message: str) -> None:
+    def __init__(self, status: HTTPStatus, message: str | Promise) -> None:
         """Keep the status and the message that every response carries.
 
         Args:
@@ -39,6 +41,7 @@ class JsonErrorHandler:
                 by Django.
 
         Returns:
-            JsonResponse: The status, with the message under detail as the body.
+            JsonResponse: The status, with the message under detail as the
+                body, in the language of the request.
         """
         return JsonResponse({"detail": self.message}, status=self.status)

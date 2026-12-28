@@ -5,14 +5,15 @@ from typing import Any
 from django.contrib.auth import authenticate, password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiExample, extend_schema_serializer
 from rest_framework import serializers
 
 from users.models import User
 
-DUPLICATE_EMAIL_MESSAGE = "A user with this email address already exists."
-INVALID_CREDENTIALS_MESSAGE = "Unable to log in with the provided credentials."
-WRONG_PASSWORD_MESSAGE = "The password is incorrect."
+DUPLICATE_EMAIL_MESSAGE = _("A user with this email address already exists.")
+INVALID_CREDENTIALS_MESSAGE = _("Unable to log in with the provided credentials.")
+WRONG_PASSWORD_MESSAGE = _("The password is incorrect.")
 
 ACCOUNT_EXAMPLE = {
     "email": "user@example.com",

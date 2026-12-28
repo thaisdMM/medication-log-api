@@ -113,5 +113,5 @@ def test_email_taken_after_validation_is_rejected_on_create(
     with pytest.raises(ValidationError) as error:
         UserRegistrationSerializer().create(registration_data)
 
-    assert error.value.detail == {"email": [DUPLICATE_EMAIL_MESSAGE]}
+    assert error.value.detail == {"email": [str(DUPLICATE_EMAIL_MESSAGE)]}
     assert User.objects.count() == 1

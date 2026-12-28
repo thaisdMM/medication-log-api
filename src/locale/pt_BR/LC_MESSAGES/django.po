@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# Errors of the API.
+
+msgid "Bad request."
+msgstr "Requisição inválida."
+
+msgid "You do not have permission to perform this action."
+msgstr "Você não tem permissão para fazer isso."
+
+msgid "Not found."
+msgstr "Não encontrado."
+
+msgid "A server error occurred."
+msgstr "Ocorreu um erro no servidor."
+
+msgid "A user with this email address already exists."
+msgstr "Já existe uma conta com este email."
+
+msgid "Unable to log in with the provided credentials."
+msgstr "Não foi possível entrar com este email e senha."
+
+msgid "The password is incorrect."
+msgstr "A senha está incorreta."
+
+msgid "You already have this medication with the same concentration and form."
+msgstr "Você já tem este medicamento com a mesma concentração e forma."
+
+msgid "No Telegram link for this account."
+msgstr "Esta conta não tem vínculo com o Telegram."
+
+msgid "The Telegram bot is not configured."
+msgstr "O bot do Telegram não está configurado."
+
+# Names of the account fields, shown inside the password errors.
+
+msgid "email address"
+msgstr "email"
+
+msgid "user name"
+msgstr "nome"
+
+# Errors of Django and Django REST framework, in place of their own translation.
+
+msgid "This field may not be blank."
+msgstr "Este campo não pode ficar em branco."
+
+msgid "Ensure this value is greater than or equal to {min_value}."
+msgstr "O valor precisa ser maior ou igual a {min_value}."
+
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "A senha é muito parecida com o campo %(verbose_name)s."
+
+# %.0s receives the name of the model and does not show it.
+#, no-python-format
+msgid "No %s matches the given query."
+msgstr "Este registro não foi encontrado.%.0s"
+
+# Replies of the bot. They name buttons and pages of frontend/src/i18n/resources.ts.
+
+msgid "Your account is linked. Send /list to see your medications in use."
+msgstr "Sua conta está vinculada. Envie /list para ver seus medicamentos em uso."
+
+msgid ""
+"This link is not valid.\n"
+"\n"
+"Generate a new link on the Telegram page and open it within {minutes} minutes: {telegram_page}\n"
+"\n"
+"If this chat is already linked, send /list."
+msgstr ""
+"Este link não é válido.\n"
+"\n"
+"Gere um novo link na página do Telegram e abra em até {minutes} minutos: {telegram_page}\n"
+"\n"
+"Se esta conversa já está vinculada, envie /list."
+
+msgid ""
+"This chat is not linked to an account.\n"
+"\n"
+"Link it\n"
+"- Open the Telegram page: {telegram_page}\n"
+"- If the page says Telegram is linked, tap Unlink first.\n"
+"- Tap Generate a link and open the link within {minutes} minutes."
+msgstr ""
+"Esta conversa não está vinculada a uma conta.\n"
+"\n"
+"Para vincular\n"
+"- Abra a página do Telegram: {telegram_page}\n"
+"- Se a página disser que o Telegram está vinculado, toque primeiro em Desvincular.\n"
+"- Toque em Gerar um link e abra o link em até {minutes} minutos."
+
+msgid ""
+"This bot shows the medications in use in your Medication Log account.\n"
+"\n"
+"/list\n"
+"- Shows your medications in use, with concentration and form.\n"
+"- Note: suspended medications do not appear. Change their state on your medications page: {home_page}\n"
+"\n"
+"Unlink this chat\n"
+"- Tap Unlink on the Telegram page: {telegram_page}\n"
+"\n"
+"Delete your account\n"
+"- Tap Delete account on the account settings page: {account_settings_page}\n"
+"- Note: this also deletes your medications and your Telegram link. It cannot be undone."
+msgstr ""
+"Este bot mostra os medicamentos em uso da sua conta no Medication Log.\n"
+"\n"
+"/list\n"
+"- Mostra seus medicamentos em uso, com concentração e forma.\n"
+"- Atenção: medicamentos suspensos não aparecem. Mude a situação na página dos seus medicamentos: {home_page}\n"
+"\n"
+"Desvincular esta conversa\n"
+"- Toque em Desvincular na página do Telegram: {telegram_page}\n"
+"\n"
+"Apagar sua conta\n"
+"- Toque em Apagar conta na página de configurações da conta: {account_settings_page}\n"
+"- Atenção: isso também apaga seus medicamentos e o vínculo com o Telegram. Não dá para desfazer."
+
+msgid ""
+"You have no medications in use.\n"
+"\n"
+"- Add a medication on your medications page: {home_page}\n"
+"- Suspended medications do not appear. Change their state on that page."
+msgstr ""
+"Você não tem medicamentos em uso.\n"
+"\n"
+"- Adicione um medicamento na página dos seus medicamentos: {home_page}\n"
+"- Medicamentos suspensos não aparecem. Mude a situação nessa página."
+
+msgid "Your medications in use:"
+msgstr "Seus medicamentos em uso:"
+
+msgid "- ...and {count} more. See the full list on your medications page: {home_page}"
+msgstr "- ...e mais {count}. Veja a lista completa na página dos seus medicamentos: {home_page}"
+
+msgid "other unit"
+msgstr "outra unidade"
+
+msgid "tablet"
+msgstr "comprimido"
+
+msgid "capsule"
+msgstr "cápsula"
+
+msgid "drop"
+msgstr "gota"
+
+msgid "sachet"
+msgstr "sachê"
+
+msgid "patch"
+msgstr "adesivo"
+
+msgid "suppository"
+msgstr "supositório"
+
+msgid "ointment"
+msgstr "pomada"
+
+msgid "other form"
+msgstr "outra forma"
